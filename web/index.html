@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팔로워 트래커</title>
+<meta name="claude:search" content="X(트위터) 계정의 팔로워 수를 날짜별로 기록하고 증감 그래프, 목표 달성 예상일, 새 팔로워와 언팔로워 비교를 보여주는 개인용 트래커 앱. 어두운 자줏빛 배경에 장미색 선 그래프.">
+<style>
+/* VOICE: 조용한 야간 데스크, 숫자가 주인공
+   IDEA: 증권 단말기의 종목 화면처럼 계정 하나 = 종목 하나
+   PICTURE: 화면을 채우는 팔로워 추이 선 그래프와 큰 현재 수치
+   COLOUR and TYPE: 자줏빛 검정 바탕, 흰 글씨, 장미색 강조, 황혼 보라 보조 / 시스템 산세리프 가는 큰 숫자
+   LAYOUT: 상단 계정 칩 → 큰 숫자+그래프 → 기록 입력 → 목록 비교 → 기록 표 */
+:root{color-scheme:dark;--bg:#1a0f1f;--card:#24172a;--line:#3a2a42;--ink:#fff;--mut:#b3a3bf;--rose:#ff8fa3;--dusk:#8f7aa8;--up:#7ee0a1;--down:#ff8fa3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding-bottom:40px}
+.band{padding:18px max(4vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:20px;margin:0;font-weight:600}h2{font-size:17px;margin:0 0 10px;font-weight:600}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:22px;padding:0 16px;height:40px;font:inherit;font-size:15px}
+.chip.on{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--rose);color:#1a0f1f;border:0;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;background:#120a16;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.big{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sub{color:var(--mut);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:var(--card);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.up{color:var(--up)}.down{color:var(--down)}
+.fig{position:relative;height:300px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none}
+.rng{display:flex;gap:6px;margin-top:8px}.rng .chip{height:34px;font-size:13px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.goal{height:10px;border-radius:5px;background:#120a16;overflow:hidden;margin:8px 0 4px}.goal i{display:block;height:100%;background:var(--rose)}
+.names{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
+.names span{background:#120a16;border-radius:6px;padding:2px 8px;font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .x{min-height:36px;padding:0 10px;font-size:13px}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}.modal .card{width:100%;max-width:460px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.row{grid-template-columns:minmax(0,1fr)}.fig{height:240px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top"><h1>팔로워 트래커</h1><span style="flex:1"></span><button id="addAcc">+ 계정</button><button id="menuBtn">백업</button></div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="band" id="main"></div>
+
+<div class="modal" id="mAcc"><div class="card">
+  <h2 id="mAccT">계정 추가</h2>
+  <label for="fHandle">아이디 (@ 없이)</label><input id="fHandle" autocomplete="off" placeholder="example">
+  <div style="height:10px"></div>
+  <label for="fGoal">목표 팔로워 수 (선택)</label><input id="fGoal" type="number" inputmode="numeric" min="0">
+  <div class="acts"><button class="pri" id="accSave">저장</button><button data-close>취소</button><span style="flex:1"></span><button id="accDel" style="display:none">계정 삭제</button></div>
+</div></div>
+
+<div class="modal" id="mBak"><div class="card">
+  <h2>백업과 복원</h2>
+  <p class="sub" style="margin-top:0">모든 데이터는 이 기기 안에만 저장됩니다. 기기를 바꾸기 전에 백업 내용을 내보내 두세요.</p>
+  <div class="acts" style="margin-top:0"><button class="pri" id="bakOut">백업 내보내기</button></div>
+  <div style="height:14px"></div>
+  <label for="bakIn">복원할 백업 내용 붙여넣기</label><textarea id="bakIn"></textarea>
+  <div class="acts"><button id="bakLoad">복원</button><button data-close>닫기</button></div>
+</div></div>
+
+<div class="modal" id="mConfirm"><div class="card">
+  <h2 id="cT"></h2><div class="acts"><button class="pri" id="cOk">확인</button><button data-close>취소</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='xft.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const sgn=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'0';
+const cls=n=>n>0?'up':n<0?'down':'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const uid=()=>Math.random().toString(36).slice(2,10);
+let S={accounts:[],active:null,range:90};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.accounts))S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장하지 못했어요')}};
+const acc=()=>S.accounts.find(a=>a.id===S.active)||S.accounts[0];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
+const open=id=>$(id).classList.add('on');
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('on')}));
+let confirmFn=null;
+const ask=(t,fn)=>{$('#cT').textContent=t;confirmFn=fn;open('#mConfirm')};
+$('#cOk').onclick=()=>{$('#mConfirm').classList.remove('on');confirmFn&&confirmFn()};
+
+// 팔로워 목록 파싱: 아이디 목록 또는 X 데이터 아카이브의 follower.js
+function parseList(txt){
+  txt=txt.trim();if(!txt)return null;
+  if(/window\.YTD|"follower"\s*:/.test(txt)){
+    try{const j=JSON.parse(txt.slice(txt.indexOf('[')));return[...new Set(j.map(o=>(o.follower||o.following||{}).accountId).filter(Boolean).map(String))]}catch(e){return null}
+  }
+  return[...new Set(txt.split(/[\s,;]+/).map(s=>s.replace(/^@/,'').replace(/^https?:\/\/(x|twitter)\.com\//i,'').replace(/\/.*$/,'').trim()).filter(Boolean))];
+}
+
+function chips(){
+  $('#chips').innerHTML=S.accounts.map(a=>`<button class="chip${a.id===acc()?.id?' on':''}" data-id="${esc(a.id)}">@${esc(a.handle)}</button>`).join('');
+}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.id===acc()?.id){editAcc(acc());return}S.active=b.dataset.id;save();render()};
+
+let editing=null;
+function editAcc(a){editing=a||null;$('#mAccT').textContent=a?'계정 편집':'계정 추가';$('#fHandle').value=a?a.handle:'';$('#fGoal').value=a&&a.goal?a.goal:'';$('#accDel').style.display=a?'':'none';open('#mAcc');setTimeout(()=>$('#fHandle').focus(),50)}
+$('#addAcc').onclick=()=>editAcc(null);
+$('#accSave').onclick=()=>{
+  const h=$('#fHandle').value.trim().replace(/^@/,'');if(!h){toast('아이디를 입력하세요');return}
+  const g=parseInt($('#fGoal').value)||0;
+  if(editing){editing.handle=h;editing.goal=g}else{const a={id:uid(),handle:h,goal:g,entries:[]};S.accounts.push(a);S.active=a.id}
+  save();$('#mAcc').classList.remove('on');render();
+};
+$('#accDel').onclick=()=>ask(`@${editing.handle} 계정과 모든 기록을 삭제할까요?`,()=>{S.accounts=S.accounts.filter(a=>a!==editing);S.active=S.accounts[0]?.id||null;save();$('#mAcc').classList.remove('on');render()});
+
+$('#menuBtn').onclick=()=>{$('#bakIn').value='';open('#mBak')};
+$('#bakOut').onclick=()=>{
+  const txt=JSON.stringify({app:'follower-tracker',v:1,accounts:S.accounts});
+  if(window.Android&&Android.share){Android.share(txt,'follower-tracker-backup.json');return}
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('백업 내용을 복사했어요'),()=>{$('#bakIn').value=txt;toast('아래 내용을 복사해 보관하세요')});
+};
+$('#bakLoad').onclick=()=>{
+  let j;try{j=JSON.parse($('#bakIn').value)}catch(e){toast('백업 형식이 올바르지 않아요');return}
+  if(!j||!Array.isArray(j.accounts)){toast('백업 형식이 올바르지 않아요');return}
+  ask('현재 데이터를 백업 내용으로 바꿀까요?',()=>{S.accounts=j.accounts;S.active=j.accounts[0]?.id||null;save();$('#mBak').classList.remove('on');render();toast('복원했어요')});
+};
+
+function stats(a){
+  const E=[...a.entries].sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+  const last=E[E.length-1],prev=E[E.length-2];
+  const back=days=>{if(!last)return null;const t=dnum(last.date)-days;let b=null;for(const e of E)if(dnum(e.date)<=t)b=e;return b?last.count-b.count:null};
+  let rate=null;if(E.length>1){const f=E[0],span=dnum(last.date)-dnum(f.date);if(span>0)rate=(last.count-f.count)/span}
+  // 최근 30일 기울기로 목표 예상
+  let r30=rate;const b30=E.filter(e=>dnum(e.date)>=dnum(last?.date||today())-30);if(b30.length>1){const s=dnum(b30[b30.length-1].date)-dnum(b30[0].date);if(s>0)r30=(b30[b30.length-1].count-b30[0].count)/s}
+  return{E,last,prev,d7:back(7),d30:back(30),rate,r30};
+}
+
+function render(){
+  chips();
+  const a=acc(),M=$('#main');
+  if(!a){M.innerHTML=`<div class="empty"><p style="font-size:18px;color:var(--ink)">추적할 X 계정을 추가하세요</p><p>날짜별 팔로워 수를 기록하면 증감 추이와 목표 달성 예상일을 보여줘요.<br>팔로워 목록을 붙여 넣으면 새 팔로워와 언팔로워도 찾아줘요.</p><button class="pri" id="emptyAdd">+ 첫 계정 추가</button></div>`;$('#emptyAdd').onclick=()=>editAcc(null);return}
+  S.active=a.id;
+  const s=stats(a),L=s.last;
+  const diff=L&&s.prev?L.count-s.prev.count:null;
+  let goalHtml='';
+  if(a.goal&&L){const p=Math.min(100,L.count/a.goal*100);let eta='';
+    if(L.count>=a.goal)eta='목표 달성!';else if(s.r30>0){const d=Math.ceil((a.goal-L.count)/s.r30);const t=new Date((dnum(L.date)+d)*864e5);eta=`최근 30일 속도면 약 ${d}일 뒤 (${t.getUTCFullYear()}.${t.getUTCMonth()+1}.${t.getUTCDate()}) 달성`}else eta='최근 증가세가 없어 예상일을 계산할 수 없어요';
+    goalHtml=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>목표 ${fmt(a.goal)}명</b><span class="sub">${p.toFixed(1)}%</span></div><div class="goal"><i style="width:${p}%"></i></div><div class="sub">${esc(eta)}</div></div>`}
+  M.innerHTML=`
+  <div class="hero">
+    <div class="sub">@${esc(a.handle)} · ${L?'최근 기록 '+esc(L.date):'아직 기록 없음'}</div>
+    <div class="big">${L?fmt(L.count):'—'}</div>
+    <div class="sub">${diff!==null?`직전 기록 대비 <b class="${cls(diff)}">${sgn(diff)}</b>`:'기록을 두 개 이상 남기면 증감을 보여줘요'}</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="${cls(s.d7)}">${s.d7===null?'—':sgn(s.d7)}</b><span>최근 7일</span></div>
+    <div class="stat"><b class="${cls(s.d30)}">${s.d30===null?'—':sgn(s.d30)}</b><span>최근 30일</span></div>
+    <div class="stat"><b class="${cls(s.rate)}">${s.rate===null?'—':(s.rate>0?'+':'')+s.rate.toFixed(1)}</b><span>하루 평균</span></div>
+    <div class="stat"><b>${fmt(a.entries.length)}</b><span>기록 수</span></div>
+  </div>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="팔로워 수 추이"></svg><div class="tip" id="tip"></div></div>
+  <div class="rng">${[[30,'30일'],[90,'90일'],[365,'1년'],[0,'전체']].map(([v,t])=>`<button class="chip${S.range===v?' on':''}" data-r="${v}">${t}</button>`).join('')}</div>
+  ${goalHtml}
+  <div class="card">
+    <h2>기록 추가</h2>
+    <div class="row"><div><label for="fDate">날짜</label><input id="fDate" type="date" value="${today()}"></div>
+    <div><label for="fCount">팔로워 수</label><input id="fCount" type="number" inputmode="numeric" min="0" placeholder="${L?L.count:'예: 1200'}"></div></div>
+    <div style="height:10px"></div>
+    <label for="fList">팔로워 목록 (선택) · 아이디를 줄마다 붙여 넣거나 X 아카이브의 follower.js 불러오기</label>
+    <textarea id="fList" placeholder="user_one&#10;user_two&#10;..."></textarea>
+    <div class="acts"><button class="pri" id="addE">기록 저장</button><label class="btn" style="display:flex;align-items:center;margin:0;color:var(--ink)">파일 불러오기<input type="file" id="fFile" accept=".js,.json,.txt,text/*" style="display:none"></label></div>
+  </div>
+  ${diffHtml(s.E)}
+  <div class="card"><h2>기록</h2>${s.E.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th style="text-align:right">팔로워</th><th style="text-align:right">변화</th><th></th></tr></thead><tbody>${[...s.E].reverse().map((e,i,R)=>{const p=R[i+1];const d=p?e.count-p.count:null;return`<tr><td>${esc(e.date)}${e.list?` <span class="sub">· 목록 ${fmt(e.list.length)}</span>`:''}</td><td class="n">${fmt(e.count)}</td><td class="n ${cls(d)}">${d===null?'':sgn(d)}</td><td class="n"><button class="x" data-del="${esc(e.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">아직 기록이 없어요. 위에서 오늘의 팔로워 수를 입력해 보세요.</p>'}</div>`;
+  M.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;save();render()});
+  M.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('이 기록을 삭제할까요?',()=>{a.entries=a.entries.filter(e=>e.id!==b.dataset.del);save();render()}));
+  $('#fFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const l=parseList(t);if(!l){toast('파일을 읽지 못했어요');return}$('#fList').value=l.join('\n');$('#fCount').value=l.length;toast(`${fmt(l.length)}명을 불러왔어요`)})};
+  $('#fList').oninput=()=>{const l=parseList($('#fList').value);if(l&&l.length)$('#fCount').value=l.length};
+  $('#addE').onclick=()=>{
+    const date=$('#fDate').value,list=parseList($('#fList').value);
+    let c=parseInt($('#fCount').value);if(isNaN(c)&&list)c=list.length;
+    if(!date||isNaN(c)||c<0){toast('날짜와 팔로워 수를 입력하세요');return}
+    const ex=a.entries.find(e=>e.date===date);
+    const put=()=>{a.entries=a.entries.filter(e=>e.date!==date);a.entries.push({id:uid(),date,count:c,list:list||undefined,at:Date.now()});save();render();toast('저장했어요')};
+    ex?ask(`${date} 기록이 이미 있어요. 덮어쓸까요?`,put):put();
+  };
+  chart(s.E);
+}
+
+function diffHtml(E){
+  const W=E.filter(e=>e.list);if(W.length<2)return`<div class="card"><h2>새 팔로워 · 언팔로워</h2><p class="sub" style="margin:0">팔로워 목록을 포함한 기록이 두 개 이상 있으면 누가 새로 팔로우했고 누가 떠났는지 비교해 줘요.${W.length===1?' (현재 목록 1개)':''}</p></div>`;
+  const B=W[W.length-1],A=W[W.length-2],sa=new Set(A.list),sb=new Set(B.list);
+  const nu=B.list.filter(x=>!sa.has(x)),gone=A.list.filter(x=>!sb.has(x));
+  const box=(t,arr,c)=>`<div><h2>${t} <span class="${c}">${fmt(arr.length)}</span></h2>${arr.length?`<div class="names">${arr.slice(0,500).map(x=>/^\d+$/.test(x)?`<span>ID ${esc(x)}</span>`:`<span>@${esc(x)}</span>`).join('')}</div>`:'<p class="sub">없음</p>'}</div>`;
+  return`<div class="card"><p class="sub" style="margin-top:0">${esc(A.date)} → ${esc(B.date)} 목록 비교</p><div class="cols">${box('새 팔로워',nu,'up')}${box('언팔로워',gone,'down')}</div></div>`;
+}
+
+let ro=null;
+function chart(E){
+  const svg=$('#svg'),tip=$('#tip');if(ro)ro.disconnect();
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    let D=E;if(S.range&&E.length){const t=dnum(E[E.length-1].date)-S.range;D=E.filter(e=>dnum(e.date)>=t)}
+    if(D.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#b3a3bf" font-size="14">기록이 두 개 이상이면 그래프가 그려져요</text>`;svg.onpointermove=null;return}
+    const pl=W<520?44:60,pr=14,pt=14,pb=28;
+    const xs=D.map(e=>dnum(e.date)),ys=D.map(e=>e.count);
+    let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0=Math.max(0,y0-pad);y1+=pad;
+    const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
+    const ticks=[];const st=Math.pow(10,Math.floor(Math.log10((y1-y0)/4)));const step=[1,2,5,10].map(m=>m*st).find(s=>(y1-y0)/s<=5)||st*10;
+    for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)ticks.push(v);
+    const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(v>=1e5?0:1)+'K':fmt(v);
+    const dl=n=>{const d=new Date(n*864e5);return`${d.getUTCMonth()+1}.${d.getUTCDate()}`};
+    const path=D.map((e,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(e.count).toFixed(1)).join('');
+    const area=path+`L${X(x1)} ${H-pb}L${X(x0)} ${H-pb}Z`;
+    svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3" stop-opacity=".28"/><stop offset="1" stop-color="#ff8fa3" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a2a42" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#b3a3bf" font-size="12">${short(v)}</text>`).join('')}
+    <text x="${pl}" y="${H-8}" fill="#b3a3bf" font-size="12">${dl(x0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" fill="#b3a3bf" font-size="12">${dl(x1)}</text>
+    <path d="${area}" fill="url(#g)"/><path d="${path}" fill="none" stroke="#ff8fa3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(x1)}" cy="${Y(ys[ys.length-1])}" r="5" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="2"/>
+    <line id="cx" y1="${pt}" y2="${H-pb}" stroke="#8f7aa8" stroke-width="1" style="display:none"/><circle id="cd" r="5" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="2" style="display:none"/>`;
+    const cx=svg.querySelector('#cx'),cd=svg.querySelector('#cd');
+    const hide=()=>{cx.style.display=cd.style.display=tip.style.display='none'};
+    svg.onpointermove=ev=>{const r=svg.getBoundingClientRect(),mx=ev.clientX-r.left;let bi=0,bd=1e9;xs.forEach((v,i)=>{const d=Math.abs(X(v)-mx);if(d<bd){bd=d;bi=i}});
+      const px=X(xs[bi]),py=Y(ys[bi]),p=bi?ys[bi]-ys[bi-1]:null;
+      cx.setAttribute('x1',px);cx.setAttribute('x2',px);cd.setAttribute('cx',px);cd.setAttribute('cy',py);cx.style.display=cd.style.display='';
+      tip.innerHTML=`<b>${fmt(ys[bi])}명</b> · ${esc(D[bi].date)}${p===null?'':` <span class="${cls(p)}">${sgn(p)}</span>`}`;tip.style.display='block';
+      tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,py-44)+'px'};
+    svg.onpointerleave=hide;
+  };
+  ro=new ResizeObserver(draw);ro.observe(svg);
+}
+render();
+}
+</script>
+</body>
+</html>
