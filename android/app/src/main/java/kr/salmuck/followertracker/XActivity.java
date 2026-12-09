@@ -1,6 +1,7 @@
 package kr.salmuck.followertracker;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -61,13 +62,13 @@ public class XActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF1A0F1F);
+        root.setBackgroundColor(0xFF0E1017);
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         int p = dp(10);
         bar.setPadding(dp(14), p, p, p);
         status = new TextView(this);
-        status.setTextColor(Color.WHITE);
+        status.setTextColor(0xFFF3F1EE);
         status.setTextSize(14);
         bar.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         action = new Button(this);
@@ -80,12 +81,17 @@ public class XActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replaceAll("Version/[0-9.]+ ", ""));
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.addJavascriptInterface(new XBridge(), "XBridge");
         boolean docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
         if (docStart) WebViewCompat.addDocumentStartJavaScript(web, hookJs, Collections.singleton("https://x.com"));
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest req) {
+                return blockAppLink(v, req.getUrl());
+            }
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) {
                 if (!docStart) v.evaluateJavascript(hookJs, null);
@@ -96,16 +102,56 @@ public class XActivity extends Activity {
                 onUrl(url);
             }
             @Override
+            public void onReceivedError(WebView v, android.webkit.WebResourceRequest req, android.webkit.WebResourceError err) {
+                if (req.isForMainFrame() && !"https".equals(req.getUrl().getScheme())) returnToTarget(v);
+            }
+            @Override
             public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
                 onUrl(url);
             }
         });
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        Insets.pad(root);
         setContentView(root);
 
-        setStatus("@" + handle + " 프로필을 여는 중…");
-        web.loadUrl("https://x.com/" + Uri.encode(handle));
+        String ck = CookieManager.getInstance().getCookie("https://x.com");
+        if (ck == null || !ck.contains("auth_token=")) {
+            setStatus("X에 로그인해 주세요. 로그인하면 자동으로 이어서 가져와요.");
+            web.loadUrl("https://x.com/i/flow/login");
+        } else {
+            setStatus("@" + handle + " 프로필을 여는 중…");
+            web.loadUrl("https://x.com/" + Uri.encode(handle));
+        }
         ui.postDelayed(this::countFallback, 20000);
+    }
+
+    /** x.com 이 X 앱 설치(intent://, market://, twitter://)로 보내려 하면 막고 웹에 머문다. */
+    private boolean blockAppLink(WebView v, Uri u) {
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        if (scheme.equals("http") || scheme.equals("https")) {
+            String host = u.getHost() == null ? "" : u.getHost();
+            if (host.endsWith("play.google.com")) { returnToTarget(v); return true; }
+            return false;
+        }
+        if (scheme.equals("intent")) {
+            try {
+                Intent i = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
+                String fb = i.getStringExtra("browser_fallback_url");
+                if (fb != null && fb.startsWith("https://") && !Uri.parse(fb).getHost().endsWith("play.google.com")) {
+                    v.loadUrl(fb);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+        }
+        returnToTarget(v);
+        return true;
+    }
+
+    private void returnToTarget(WebView v) {
+        String cur = v.getUrl();
+        if (cur == null || !cur.startsWith("https://x.com")) {
+            v.loadUrl(phase == Phase.LIST ? followersUrl() : "https://x.com/" + Uri.encode(handle));
+        }
     }
 
     private String path(String url) {
@@ -148,6 +194,8 @@ public class XActivity extends Activity {
     /** 20초 안에 GraphQL 로 수를 못 읽으면 프로필 글자에서 읽어 본다. */
     private void countFallback() {
         if (phase != Phase.PROFILE || count >= 0) return;
+        String cur = web.getUrl() == null ? "" : web.getUrl();
+        if (cur.contains("/login") || cur.contains("/i/flow")) { ui.postDelayed(this::countFallback, 10000); return; }
         web.evaluateJavascript("(" + countDomJs.trim() + ")(" + JSONObject.quote(handle) + ")", r -> {
             long n = parseCount(r);
             if (n >= 0) gotCount(n, true);
