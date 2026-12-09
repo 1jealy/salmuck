@@ -12,7 +12,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final int PICK_FILE = 1;
+    private static final int PICK_FILE = 1, FETCH_X = 2;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
 
@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
             Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
             fileCallback.onReceiveValue(u != null ? new Uri[]{u} : null);
             fileCallback = null;
+        } else if (req == FETCH_X) {
+            web.evaluateJavascript("window.onXResult&&window.onXResult()", null);
         } else super.onActivityResult(req, res, data);
     }
 
@@ -66,6 +68,23 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public void fetchX(String handle, boolean withList) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(MainActivity.this, XActivity.class);
+                i.putExtra(XActivity.EXTRA_HANDLE, handle);
+                i.putExtra(XActivity.EXTRA_LIST, withList);
+                startActivityForResult(i, FETCH_X);
+            });
+        }
+
+        @JavascriptInterface
+        public String takeXResult() {
+            String r = XActivity.lastResult;
+            XActivity.lastResult = null;
+            return r == null ? "{\"error\":\"가져온 결과가 없어요\"}" : r;
+        }
+
         @JavascriptInterface
         public void share(String text, String name) {
             runOnUiThread(() -> {

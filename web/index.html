@@ -52,7 +52,7 @@ td .x{min-height:36px;padding:0 10px;font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:40px 10px}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}.modal .card{width:100%;max-width:460px;margin:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.row{grid-template-columns:minmax(0,1fr)}.fig{height:240px}}
@@ -102,7 +102,7 @@ let S={accounts:[],active:null,range:90};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.accounts))S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장하지 못했어요')}};
 const acc=()=>S.accounts.find(a=>a.id===S.active)||S.accounts[0];
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),m.length>30?4000:1800)};
 const open=id=>$(id).classList.add('on');
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('on')}));
 let confirmFn=null;
@@ -182,6 +182,13 @@ function render(){
   <div class="fig" id="fig"><svg id="svg" role="img" aria-label="팔로워 수 추이"></svg><div class="tip" id="tip"></div></div>
   <div class="rng">${[[30,'30일'],[90,'90일'],[365,'1년'],[0,'전체']].map(([v,t])=>`<button class="chip${S.range===v?' on':''}" data-r="${v}">${t}</button>`).join('')}</div>
   ${goalHtml}
+  ${HAS_X?`<div class="card">
+    <h2>X에서 자동 가져오기</h2>
+    <p class="sub" style="margin-top:0">앱 안에서 x.com에 로그인하면 @${esc(a.handle)}의 오늘 팔로워 수를 가져와 기록해요.</p>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:0"><input type="checkbox" id="xList" style="width:22px;height:22px" ${S.xList?'checked':''}> 팔로워 목록도 수집 (새 팔로워·언팔로워 비교용, 느림)</label>
+    <p class="sub" style="margin:2px 0 0">목록 수집은 팔로워 페이지를 자동으로 끝까지 넘겨요. 1,000명에 몇 분 정도 걸리고, 자주 하면 X가 계정을 잠시 제한할 수 있어요. 하루 한 번 이하를 권해요.</p>
+    <div class="acts"><button class="pri" id="xGo">X에서 가져오기</button></div>
+  </div>`:''}
   <div class="card">
     <h2>기록 추가</h2>
     <div class="row"><div><label for="fDate">날짜</label><input id="fDate" type="date" value="${today()}"></div>
@@ -195,6 +202,7 @@ function render(){
   <div class="card"><h2>기록</h2>${s.E.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th style="text-align:right">팔로워</th><th style="text-align:right">변화</th><th></th></tr></thead><tbody>${[...s.E].reverse().map((e,i,R)=>{const p=R[i+1];const d=p?e.count-p.count:null;return`<tr><td>${esc(e.date)}${e.list?` <span class="sub">· 목록 ${fmt(e.list.length)}</span>`:''}</td><td class="n">${fmt(e.count)}</td><td class="n ${cls(d)}">${d===null?'':sgn(d)}</td><td class="n"><button class="x" data-del="${esc(e.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">아직 기록이 없어요. 위에서 오늘의 팔로워 수를 입력해 보세요.</p>'}</div>`;
   M.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;save();render()});
   M.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('이 기록을 삭제할까요?',()=>{a.entries=a.entries.filter(e=>e.id!==b.dataset.del);save();render()}));
+  if(HAS_X){$('#xList').onchange=e=>{S.xList=e.target.checked;save()};$('#xGo').onclick=()=>Android.fetchX(a.handle,!!S.xList)}
   $('#fFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const l=parseList(t);if(!l){toast('파일을 읽지 못했어요');return}$('#fList').value=l.join('\n');$('#fCount').value=l.length;toast(`${fmt(l.length)}명을 불러왔어요`)})};
   $('#fList').oninput=()=>{const l=parseList($('#fList').value);if(l&&l.length)$('#fCount').value=l.length};
   $('#addE').onclick=()=>{
@@ -209,13 +217,31 @@ function render(){
 }
 
 function diffHtml(E){
-  const W=E.filter(e=>e.list);if(W.length<2)return`<div class="card"><h2>새 팔로워 · 언팔로워</h2><p class="sub" style="margin:0">팔로워 목록을 포함한 기록이 두 개 이상 있으면 누가 새로 팔로우했고 누가 떠났는지 비교해 줘요.${W.length===1?' (현재 목록 1개)':''}</p></div>`;
+  const kind=e=>e.list.length&&/^\d+$/.test(e.list[0])?'id':'name';
+  let W=E.filter(e=>e.list);if(W.length){const k=kind(W[W.length-1]);W=W.filter(e=>kind(e)===k)}if(W.length<2)return`<div class="card"><h2>새 팔로워 · 언팔로워</h2><p class="sub" style="margin:0">팔로워 목록을 포함한 기록이 두 개 이상 있으면 누가 새로 팔로우했고 누가 떠났는지 비교해 줘요.${W.length===1?' (현재 목록 1개)':''}</p></div>`;
   const B=W[W.length-1],A=W[W.length-2],sa=new Set(A.list),sb=new Set(B.list);
   const nu=B.list.filter(x=>!sa.has(x)),gone=A.list.filter(x=>!sb.has(x));
   const box=(t,arr,c)=>`<div><h2>${t} <span class="${c}">${fmt(arr.length)}</span></h2>${arr.length?`<div class="names">${arr.slice(0,500).map(x=>/^\d+$/.test(x)?`<span>ID ${esc(x)}</span>`:`<span>@${esc(x)}</span>`).join('')}</div>`:'<p class="sub">없음</p>'}</div>`;
   return`<div class="card"><p class="sub" style="margin-top:0">${esc(A.date)} → ${esc(B.date)} 목록 비교</p><div class="cols">${box('새 팔로워',nu,'up')}${box('언팔로워',gone,'down')}</div></div>`;
 }
 
+const HAS_X=!!(window.Android&&Android.fetchX);
+window.onXResult=()=>{
+  let r;try{r=JSON.parse(Android.takeXResult())}catch(e){toast('가져온 결과를 읽지 못했어요');return}
+  if(r.error){toast(r.error);return}
+  const a=S.accounts.find(x=>x.handle.toLowerCase()===String(r.handle).toLowerCase());
+  if(!a||!(r.count>=0)){toast('팔로워 수를 가져오지 못했어요');return}
+  const date=today();let list,msg=`오늘 팔로워 ${fmt(r.count)}명을 기록했어요`;
+  if(Array.isArray(r.list)){
+    const ok=!r.partial&&r.list.length>=r.count*0.9;
+    if(ok){list=r.list.map(String);msg+=` · 목록 ${fmt(list.length)}명`}
+    else msg+=` · 목록이 ${fmt(r.list.length)}/${fmt(r.count)}명만 모여 비교에는 쓰지 않았어요`;
+  }
+  if(r.approx)msg+=' (화면 표기 기준 근사값)';
+  a.entries=a.entries.filter(e=>e.date!==date);
+  a.entries.push({id:uid(),date,count:r.count,list,src:'x',at:Date.now()});
+  S.active=a.id;save();render();toast(msg);
+};
 let ro=null;
 function chart(E){
   const svg=$('#svg'),tip=$('#tip');if(ro)ro.disconnect();
