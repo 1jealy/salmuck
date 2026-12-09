@@ -4,88 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>팔로워 트래커</title>
-<meta name="claude:search" content="X(트위터) 계정의 팔로워 수를 날짜별로 기록하고 증감 그래프, 목표 달성 예상일, 새 팔로워와 언팔로워 비교를 보여주는 개인용 트래커 앱. 어두운 자줏빛 배경에 장미색 선 그래프.">
+<meta name="claude:search" content="X(트위터) 계정의 팔로워 수를 날짜별로 기록하고 증감 그래프, 목표 달성 예상일, 새 팔로워와 언팔로워 비교를 보여주는 개인용 트래커 앱. 어스름한 슬레이트 바탕에 연보라 선 그래프와 살구색 강조.">
+<meta name="description" content="X 계정의 팔로워 수를 날마다 기록하고, 추이와 목표 달성 예상일, 새 팔로워와 언팔로워를 보여주는 개인용 앱.">
 <style>
-/* VOICE: 조용한 야간 데스크, 숫자가 주인공
-   IDEA: 증권 단말기의 종목 화면처럼 계정 하나 = 종목 하나
-   PICTURE: 화면을 채우는 팔로워 추이 선 그래프와 큰 현재 수치
-   COLOUR and TYPE: 자줏빛 검정 바탕, 흰 글씨, 장미색 강조, 황혼 보라 보조 / 시스템 산세리프 가는 큰 숫자
-   LAYOUT: 상단 계정 칩 → 큰 숫자+그래프 → 기록 입력 → 목록 비교 → 기록 표 */
-:root{color-scheme:dark;--bg:#1a0f1f;--card:#24172a;--line:#3a2a42;--ink:#fff;--mut:#b3a3bf;--rose:#ff8fa3;--dusk:#8f7aa8;--up:#7ee0a1;--down:#ff8fa3}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding-bottom:40px}
-.band{padding:18px max(4vw,16px);max-width:1000px;margin:0 auto}
-h1{font-size:20px;margin:0;font-weight:600}h2{font-size:17px;margin:0 0 10px;font-weight:600}
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
-.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:22px;padding:0 16px;height:40px;font:inherit;font-size:15px}
-.chip.on{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
-button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;cursor:pointer}
-button.pri{background:var(--rose);color:#1a0f1f;border:0;font-weight:600}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-input,textarea{font:inherit;font-size:16px;background:#120a16;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-textarea{min-height:110px;resize:vertical}
-label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.big{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.sub{color:var(--mut);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.stat{background:var(--card);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:20px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:var(--mut)}
-.up{color:var(--up)}.down{color:var(--down)}
-.fig{position:relative;height:300px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none}
-.rng{display:flex;gap:6px;margin-top:8px}.rng .chip{height:34px;font-size:13px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.goal{height:10px;border-radius:5px;background:#120a16;overflow:hidden;margin:8px 0 4px}.goal i{display:block;height:100%;background:var(--rose)}
-.names{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
-.names span{background:#120a16;border-radius:6px;padding:2px 8px;font-size:14px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mut);font-weight:500;font-size:13px}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td .x{min-height:36px;padding:0 10px;font-size:13px}
-.empty{color:var(--mut);text-align:center;padding:40px 10px}
-.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-.modal.on{display:flex}.modal .card{width:100%;max-width:460px;margin:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.row{grid-template-columns:minmax(0,1fr)}.fig{height:240px}}
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (deal 2/3, seed personal-phone-app-tracks-e49a·e2be4e05·2026-12-09·r0) · redesign: full
+ * nav: top bar with the account tabs as a ruled row · signature: the follower figure beside its growth line in smoked glass · states: empty, full, error (toasts), no chart yet, no list yet · dusk: none (app, no photograph)/periwinkle-apricot/glass, solid: no photograph behind it, so the lit edge and lightness carry the elevation
+ * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0
+ * finish-review: subagent · fix · 5 findings · 5 resolved · gap: the figure sits on slate beside the glass chart, not inside it */
+/* Hallmark · reworded "팔로워 트래커" from a heading to the top bar wordmark · the account handle is the screen's h1 now */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: E, the old tile grid and loose spacing; figures moved into one ruled tally on the 4px scale, gains periwinkle and losses apricot */
+@import url("./fonts/fonts.css");
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root{--bar-h:64px;--wrap:1120px;--fig-h:280px}
+body{padding-bottom:var(--space-2xl)}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+@media (max-width:60rem){:root{--gutter:20px}}
+
+/* shell */
+.bar{display:flex;align-items:center;gap:var(--space-xs);min-height:var(--bar-h)}
+.mark{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--tracking-display);font-size:var(--text-lg);margin:0;max-width:none}
+.bar .sp{flex:1}
+.tabs{display:flex;gap:var(--space-lg);overflow-x:auto;border-bottom:var(--rule-hair) solid var(--color-rule);scrollbar-width:none}
+.tab{flex:none;display:flex;align-items:center;gap:var(--space-xs);min-height:44px;padding:0;border:0;background:none;color:var(--color-muted);font:500 var(--text-sm)/1 var(--font-body);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--dur-micro) var(--ease-out)}
+.tab:hover{color:var(--color-ink)}
+.tab.on{color:var(--color-ink);border-bottom-color:var(--color-accent)}
+.tab:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+
+/* controls */
+.btn,.ghost{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:44px;padding:0 var(--space-lg);border-radius:var(--radius-pill);font:600 var(--text-sm)/1 var(--font-body);cursor:pointer;transition:background-color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out),box-shadow var(--dur-micro) var(--ease-out)}
+.btn{border:0;background:var(--color-accent);color:var(--color-accent-ink);box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-light) 35%,transparent)}
+.btn:hover{background:var(--color-accent-hi);box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-light) 35%,transparent),0 0 0 4px color-mix(in oklab,var(--color-accent) 22%,transparent)}
+.ghost{border:var(--rule-hair) solid var(--color-rule);background:color-mix(in oklab,var(--color-light) 4%,transparent);color:var(--color-ink)}
+.ghost:hover{background:color-mix(in oklab,var(--color-light) 9%,transparent)}
+.btn:active,.ghost:active{transform:scale(.97)}
+.btn:focus-visible,.ghost:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.btn:disabled,.ghost:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.ghost.sm{min-height:36px;padding:0 var(--space-sm);font-weight:500}
+.ghost.warn{color:var(--color-accent-2)}
+
+label.f{display:block;font:500 var(--text-sm)/1.4 var(--font-body);color:var(--color-muted);margin-bottom:var(--space-xs)}
+.in{display:block;width:100%;min-height:44px;padding:var(--space-sm) var(--space-md);font-size:var(--text-md);color:var(--color-ink);background:color-mix(in oklab,var(--color-light) 5%,transparent);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-inner);color-scheme:dark}
+.in::placeholder{color:var(--color-muted)}
+.in:hover{border-color:color-mix(in oklab,var(--color-light) 22%,transparent)}
+.in:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+textarea.in{min-height:112px;resize:vertical;line-height:1.5}
+.check{display:flex;gap:var(--space-sm);align-items:flex-start;min-height:44px;padding-top:var(--space-xs);cursor:pointer;color:var(--color-ink);font-size:var(--text-md)}
+.check input{width:20px;height:20px;margin:var(--space-3xs) 0 0;flex:none;accent-color:var(--color-accent)}
+.check input:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin-top:var(--space-md)}
+
+/* surfaces */
+.glass{background:var(--color-paper-2);border-radius:var(--radius-card);box-shadow:var(--glass-hi),var(--shadow-card);padding:var(--space-lg)}
+.panel{border-top:var(--rule-hair) solid var(--color-rule);padding-top:var(--space-lg)}
+h2{font-size:var(--text-lg);margin-bottom:var(--space-xs)}
+.muted{color:var(--color-muted);font-size:var(--text-sm)}
+.up{color:var(--color-accent)}.down{color:var(--color-accent-2)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* overview */
+.over{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-xl);align-items:start;padding-top:var(--space-xl)}
+.who{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
+.who h1{font-size:var(--text-xl);max-width:none}
+.figure{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:-.03em;font-size:3.5rem;line-height:1;margin:var(--space-md) 0 var(--space-xs);font-variant-numeric:tabular-nums}
+.figure small{font-variant-numeric:tabular-nums;font-size:.4em;color:var(--color-muted);letter-spacing:0;margin-left:var(--space-2xs)}
+.since{color:var(--color-ink-2)}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--space-lg) 0 0;border-top:var(--rule-hair) solid var(--color-rule);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.tally div{padding:var(--space-sm) var(--space-sm) var(--space-sm) 0}
+.tally div+div{padding-left:var(--space-sm);border-left:var(--rule-hair) solid var(--color-rule)}
+.tally dt{font-size:var(--text-sm);color:var(--color-muted)}
+.tally dd{margin:var(--space-2xs) 0 0;font:500 var(--text-lg)/1.2 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.goal{margin-top:var(--space-lg)}
+.goal .row{display:flex;justify-content:space-between;gap:var(--space-sm)}
+.meter{height:6px;border-radius:var(--radius-pill);background:color-mix(in oklab,var(--color-light) 8%,transparent);overflow:hidden;margin:var(--space-xs) 0}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--color-accent)}
+
+.chart{padding:var(--space-md) var(--space-md) var(--space-sm)}
+.chart .top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);padding:0 var(--space-xs)}
+.rng{display:flex;gap:var(--space-md)}
+.rng .tab{min-height:44px;font-size:var(--text-sm)}
+.fig{position:relative;height:var(--fig-h);margin-top:var(--space-xs)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fig .grid{stroke:var(--color-rule);stroke-width:1}
+.fig .tick{fill:var(--color-muted);font:12px var(--font-body)}
+.fig .ln{fill:none;stroke:var(--color-accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fig .g0{stop-color:var(--color-accent);stop-opacity:.26}.fig .g1{stop-color:var(--color-accent);stop-opacity:0}
+.fig .dot{fill:var(--color-accent);stroke:var(--color-paper);stroke-width:2}
+.fig .cross{stroke:var(--color-ink-2);stroke-width:1;stroke-dasharray:3 3}
+.fig .none{fill:var(--color-muted);font:var(--text-sm) var(--font-body)}
+.tip{position:absolute;pointer-events:none;display:none;white-space:nowrap;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-inner);background:var(--color-paper-3);box-shadow:var(--glass-hi);font-size:var(--text-sm)}
+
+/* work */
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-xl);align-items:start;margin-top:var(--space-2xl)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm)}
+.gap{height:var(--space-md)}
+.note{margin-top:var(--space-xs);color:var(--color-muted);font-size:var(--text-sm);max-width:52ch}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:2px solid var(--color-focus);outline-offset:2px}
+
+/* followers diff */
+.diff{margin-top:var(--space-2xl)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-xl);margin-top:var(--space-md)}
+.cols h3{font-size:var(--text-md);display:flex;gap:var(--space-xs);align-items:baseline}
+.names{display:flex;flex-wrap:wrap;gap:var(--space-xs);max-height:224px;overflow:auto;margin-top:var(--space-sm)}
+.names span{padding:var(--space-2xs) var(--space-sm);border-radius:var(--radius-inner);background:color-mix(in oklab,var(--color-light) 6%,transparent);font-size:var(--text-sm)}
+.gone .names span{background:color-mix(in oklab,var(--color-accent-2) 14%,transparent)}
+
+.scroll{overflow-x:auto}
+/* log */
+.log{margin-top:var(--space-2xl)}
+table{width:100%;max-width:44rem;border-collapse:collapse;margin-top:var(--space-sm)}
+.ghost.quiet{border-color:transparent;background:none;color:var(--color-muted)}
+.ghost.quiet:hover,.ghost.quiet:focus-visible{background:color-mix(in oklab,var(--color-light) 8%,transparent);color:var(--color-ink)}
+th,td{padding:var(--space-sm) var(--space-xs);border-bottom:var(--rule-hair) solid var(--color-rule);text-align:left;vertical-align:middle}
+th{font:500 var(--text-sm)/1.3 var(--font-body);color:var(--color-muted);white-space:nowrap}
+th.r,td.r{text-align:right}
+td .muted{display:block}
+
+/* empty */
+.empty{padding:clamp(var(--space-2xl),22vh,var(--space-4xl)) 0 var(--space-3xl);max-width:36rem}
+.empty h1{font-size:2.5rem;line-height:1.1}
+.empty p{margin:var(--space-sm) 0 var(--space-lg);color:var(--color-ink-2)}
+
+/* dialogs, toast */
+.modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;padding:var(--space-md);background:color-mix(in oklab,var(--color-shade) 72%,transparent)}
+.modal.on{display:flex}
+.modal .glass{width:100%;max-width:28rem;background:var(--color-paper-2)}
+.modal p{margin-bottom:var(--space-md)}
+.toast{position:fixed;left:50%;bottom:var(--space-lg);z-index:var(--z-toast);max-width:calc(100% - 32px);transform:translate(-50%,8px);opacity:0;pointer-events:none;padding:var(--space-sm) var(--space-md);border-radius:var(--radius-inner);background:var(--color-well);color:var(--color-well-ink);font-size:var(--text-sm);text-align:center;transition:opacity var(--dur-short) var(--ease-out),transform var(--dur-short) var(--ease-out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:60rem){
+  .over,.work{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}
+  .work{margin-top:var(--space-xl)}
+}
+@media (max-width:40rem){
+  :root{--fig-h:220px}
+  .figure{font-size:2.75rem}
+  .tally div{padding-right:var(--space-xs)}
+  .tally div+div{padding-left:var(--space-xs)}
+  .tally dt{font-size:var(--text-xs)}
+  .tally dd{font-size:var(--text-md)}
+  .cols,.two{grid-template-columns:minmax(0,1fr)}
+  .glass{padding:var(--space-md)}
+  .chart{padding:var(--space-sm) var(--space-xs) var(--space-xs)}
+}
 </style>
 </head>
 <body>
-<div class="band">
-  <div class="top"><h1>팔로워 트래커</h1><span style="flex:1"></span><button id="addAcc">+ 계정</button><button id="menuBtn">백업</button></div>
-  <div class="chips" id="chips"></div>
-</div>
-<div class="band" id="main"></div>
+<header class="wrap">
+  <div class="bar"><p class="mark">팔로워 트래커</p><span class="sp"></span><button type="button" class="ghost sm" id="addAcc">계정 추가</button><button type="button" class="ghost sm" id="menuBtn">백업</button></div>
+  <nav class="tabs" id="chips" aria-label="계정"></nav>
+</header>
+<main class="wrap" id="main"><p class="muted" style="padding-top:var(--space-xl)">이 앱은 스크립트를 켜야 동작해요.</p></main>
 
-<div class="modal" id="mAcc"><div class="card">
+<div class="modal" id="mAcc" role="dialog" aria-modal="true" aria-labelledby="mAccT"><div class="glass">
   <h2 id="mAccT">계정 추가</h2>
-  <label for="fHandle">아이디 (@ 없이)</label><input id="fHandle" autocomplete="off" placeholder="example">
-  <div style="height:10px"></div>
-  <label for="fGoal">목표 팔로워 수 (선택)</label><input id="fGoal" type="number" inputmode="numeric" min="0">
-  <div class="acts"><button class="pri" id="accSave">저장</button><button data-close>취소</button><span style="flex:1"></span><button id="accDel" style="display:none">계정 삭제</button></div>
+  <div class="gap"></div>
+  <label class="f" for="fHandle">아이디 (@ 없이)</label><input class="in" id="fHandle" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example">
+  <div class="gap"></div>
+  <label class="f" for="fGoal">목표 팔로워 수 (선택)</label><input class="in" id="fGoal" type="number" inputmode="numeric" min="0">
+  <div class="acts"><button type="button" class="btn" id="accSave">저장</button><button type="button" class="ghost" data-close>취소</button><span style="flex:1"></span><button type="button" class="ghost warn" id="accDel" style="display:none">계정 삭제</button></div>
 </div></div>
 
-<div class="modal" id="mBak"><div class="card">
-  <h2>백업과 복원</h2>
-  <p class="sub" style="margin-top:0">모든 데이터는 이 기기 안에만 저장됩니다. 기기를 바꾸기 전에 백업 내용을 내보내 두세요.</p>
-  <div class="acts" style="margin-top:0"><button class="pri" id="bakOut">백업 내보내기</button></div>
-  <div style="height:14px"></div>
-  <label for="bakIn">복원할 백업 내용 붙여넣기</label><textarea id="bakIn"></textarea>
-  <div class="acts"><button id="bakLoad">복원</button><button data-close>닫기</button></div>
+<div class="modal" id="mBak" role="dialog" aria-modal="true" aria-labelledby="mBakT"><div class="glass">
+  <h2 id="mBakT">백업과 복원</h2>
+  <p class="muted">모든 기록은 이 기기 안에만 있어요. 기기를 바꾸기 전에 내보내 두세요.</p>
+  <div class="acts" style="margin-top:0"><button type="button" class="btn" id="bakOut">백업 내보내기</button></div>
+  <div class="gap"></div>
+  <label class="f" for="bakIn">복원할 백업 내용 붙여넣기</label><textarea class="in" id="bakIn"></textarea>
+  <div class="acts"><button type="button" class="ghost" id="bakLoad">복원</button><button type="button" class="ghost" data-close>닫기</button></div>
 </div></div>
 
-<div class="modal" id="mConfirm"><div class="card">
-  <h2 id="cT"></h2><div class="acts"><button class="pri" id="cOk">확인</button><button data-close>취소</button></div>
+<div class="modal" id="mConfirm" role="alertdialog" aria-modal="true" aria-labelledby="cT"><div class="glass">
+  <h2 id="cT"></h2><div class="acts"><button type="button" class="btn" id="cOk">확인</button><button type="button" class="ghost" data-close>취소</button></div>
 </div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -105,6 +201,7 @@ const acc=()=>S.accounts.find(a=>a.id===S.active)||S.accounts[0];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),m.length>30?4000:1800)};
 const open=id=>$(id).classList.add('on');
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('on')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
 let confirmFn=null;
 const ask=(t,fn)=>{$('#cT').textContent=t;confirmFn=fn;open('#mConfirm')};
 $('#cOk').onclick=()=>{$('#mConfirm').classList.remove('on');confirmFn&&confirmFn()};
@@ -119,7 +216,9 @@ function parseList(txt){
 }
 
 function chips(){
-  $('#chips').innerHTML=S.accounts.map(a=>`<button class="chip${a.id===acc()?.id?' on':''}" data-id="${esc(a.id)}">@${esc(a.handle)}</button>`).join('');
+  const c=acc();
+  $('#chips').innerHTML=S.accounts.map(a=>`<button type="button" class="tab chip${a.id===c?.id?' on':''}" data-id="${esc(a.id)}"${a.id===c?.id?' aria-current="page"':''}>@${esc(a.handle)}</button>`).join('');
+  $('#chips').hidden=!S.accounts.length;
 }
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.id===acc()?.id){editAcc(acc());return}S.active=b.dataset.id;save();render()};
 
@@ -156,50 +255,63 @@ function stats(a){
   return{E,last,prev,d7:back(7),d30:back(30),rate,r30};
 }
 
+const HAS_X=!!(window.Android&&Android.fetchX);
+const kd=d=>{const[y,m,dd]=d.split('-').map(Number);return`${y}년 ${m}월 ${dd}일`};
+
 function render(){
   chips();
   const a=acc(),M=$('#main');
-  if(!a){M.innerHTML=`<div class="empty"><p style="font-size:18px;color:var(--ink)">추적할 X 계정을 추가하세요</p><p>날짜별 팔로워 수를 기록하면 증감 추이와 목표 달성 예상일을 보여줘요.<br>팔로워 목록을 붙여 넣으면 새 팔로워와 언팔로워도 찾아줘요.</p><button class="pri" id="emptyAdd">+ 첫 계정 추가</button></div>`;$('#emptyAdd').onclick=()=>editAcc(null);return}
+  if(!a){M.innerHTML=`<section class="empty"><h1>추적할 X 계정을 추가하세요</h1><p>날마다 팔로워 수를 기록하면 추이와 목표 달성 예상일을 보여줘요. 팔로워 목록을 넣으면 누가 새로 오고 떠났는지도 찾아줘요.</p><button type="button" class="btn" id="emptyAdd">첫 계정 추가</button></section>`;$('#emptyAdd').onclick=()=>editAcc(null);return}
   S.active=a.id;
   const s=stats(a),L=s.last;
   const diff=L&&s.prev?L.count-s.prev.count:null;
   let goalHtml='';
   if(a.goal&&L){const p=Math.min(100,L.count/a.goal*100);let eta='';
-    if(L.count>=a.goal)eta='목표 달성!';else if(s.r30>0){const d=Math.ceil((a.goal-L.count)/s.r30);const t=new Date((dnum(L.date)+d)*864e5);eta=`최근 30일 속도면 약 ${d}일 뒤 (${t.getUTCFullYear()}.${t.getUTCMonth()+1}.${t.getUTCDate()}) 달성`}else eta='최근 증가세가 없어 예상일을 계산할 수 없어요';
-    goalHtml=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>목표 ${fmt(a.goal)}명</b><span class="sub">${p.toFixed(1)}%</span></div><div class="goal"><i style="width:${p}%"></i></div><div class="sub">${esc(eta)}</div></div>`}
+    if(L.count>=a.goal)eta='목표를 달성했어요';else if(s.r30>0){const d=Math.ceil((a.goal-L.count)/s.r30);const t=new Date((dnum(L.date)+d)*864e5);eta=`최근 30일 속도면 약 ${fmt(d)}일 뒤, ${t.getUTCFullYear()}년 ${t.getUTCMonth()+1}월 ${t.getUTCDate()}일쯤 달성`}else eta='최근 증가세가 없어 예상일을 계산할 수 없어요';
+    goalHtml=`<div class="goal"><div class="row"><span>목표 <span class="num">${fmt(a.goal)}</span>명</span><span class="num muted">${p.toFixed(1)}%</span></div><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.toFixed(0)}"><i style="width:${p}%"></i></div><p class="muted">${esc(eta)}</p></div>`}
+  const fig=v=>v===null?'<span class="muted">없음</span>':`<span class="${cls(v)}">${sgn(v)}</span>`;
+  const primaryX=HAS_X;
   M.innerHTML=`
-  <div class="hero">
-    <div class="sub">@${esc(a.handle)} · ${L?'최근 기록 '+esc(L.date):'아직 기록 없음'}</div>
-    <div class="big">${L?fmt(L.count):'—'}</div>
-    <div class="sub">${diff!==null?`직전 기록 대비 <b class="${cls(diff)}">${sgn(diff)}</b>`:'기록을 두 개 이상 남기면 증감을 보여줘요'}</div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b class="${cls(s.d7)}">${s.d7===null?'—':sgn(s.d7)}</b><span>최근 7일</span></div>
-    <div class="stat"><b class="${cls(s.d30)}">${s.d30===null?'—':sgn(s.d30)}</b><span>최근 30일</span></div>
-    <div class="stat"><b class="${cls(s.rate)}">${s.rate===null?'—':(s.rate>0?'+':'')+s.rate.toFixed(1)}</b><span>하루 평균</span></div>
-    <div class="stat"><b>${fmt(a.entries.length)}</b><span>기록 수</span></div>
-  </div>
-  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="팔로워 수 추이"></svg><div class="tip" id="tip"></div></div>
-  <div class="rng">${[[30,'30일'],[90,'90일'],[365,'1년'],[0,'전체']].map(([v,t])=>`<button class="chip${S.range===v?' on':''}" data-r="${v}">${t}</button>`).join('')}</div>
-  ${goalHtml}
-  ${HAS_X?`<div class="card">
-    <h2>X에서 자동 가져오기</h2>
-    <p class="sub" style="margin-top:0">앱 안에서 x.com에 로그인하면 @${esc(a.handle)}의 오늘 팔로워 수를 가져와 기록해요.</p>
-    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:0"><input type="checkbox" id="xList" style="width:22px;height:22px" ${S.xList?'checked':''}> 팔로워 목록도 수집 (새 팔로워·언팔로워 비교용, 느림)</label>
-    <p class="sub" style="margin:2px 0 0">목록 수집은 팔로워 페이지를 자동으로 끝까지 넘겨요. 1,000명에 몇 분 정도 걸리고, 자주 하면 X가 계정을 잠시 제한할 수 있어요. 하루 한 번 이하를 권해요.</p>
-    <div class="acts"><button class="pri" id="xGo">X에서 가져오기</button></div>
-  </div>`:''}
-  <div class="card">
-    <h2>기록 추가</h2>
-    <div class="row"><div><label for="fDate">날짜</label><input id="fDate" type="date" value="${today()}"></div>
-    <div><label for="fCount">팔로워 수</label><input id="fCount" type="number" inputmode="numeric" min="0" placeholder="${L?L.count:'예: 1200'}"></div></div>
-    <div style="height:10px"></div>
-    <label for="fList">팔로워 목록 (선택) · 아이디를 줄마다 붙여 넣거나 X 아카이브의 follower.js 불러오기</label>
-    <textarea id="fList" placeholder="user_one&#10;user_two&#10;..."></textarea>
-    <div class="acts"><button class="pri" id="addE">기록 저장</button><label class="btn" style="display:flex;align-items:center;margin:0;color:var(--ink)">파일 불러오기<input type="file" id="fFile" accept=".js,.json,.txt,text/*" style="display:none"></label></div>
-  </div>
+  <section class="over">
+    <div>
+      <div class="who"><h1>@${esc(a.handle)}</h1><button type="button" class="ghost sm" id="editAcc">계정 편집</button></div>
+      <p class="figure">${L?fmt(L.count):'0'}<small>명</small></p>
+      <p class="since">${diff!==null?`직전 기록보다 <b class="${cls(diff)}">${sgn(diff)}</b>`:L?'기록을 하나 더 남기면 증감을 보여줘요':'아직 기록이 없어요'}</p>
+      ${L?`<p class="muted">최근 기록 ${esc(kd(L.date))}</p>`:''}
+      <dl class="tally">
+        <div><dt>최근 7일</dt><dd>${fig(s.d7)}</dd></div>
+        <div><dt>최근 30일</dt><dd>${fig(s.d30)}</dd></div>
+        <div><dt>하루 평균</dt><dd>${s.rate===null?'<span class="muted">없음</span>':`<span class="${cls(s.rate)}">${(s.rate>0?'+':'')+s.rate.toFixed(1)}</span>`}</dd></div>
+        <div><dt>기록</dt><dd>${fmt(a.entries.length)}개</dd></div>
+      </dl>
+      ${goalHtml}
+    </div>
+    <div class="glass chart">
+      <div class="top"><span class="muted">팔로워 추이</span><div class="rng" role="group" aria-label="기간">${[[30,'30일'],[90,'90일'],[365,'1년'],[0,'전체']].map(([v,t])=>`<button type="button" class="tab${S.range===v?' on':''}" data-r="${v}" aria-pressed="${S.range===v}">${t}</button>`).join('')}</div></div>
+      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="팔로워 수 추이"></svg><div class="tip" id="tip"></div></div>
+    </div>
+  </section>
+  <section class="work">
+    ${HAS_X?`<div class="panel">
+      <h2>X에서 가져오기</h2>
+      <p class="muted">앱 안에서 x.com에 로그인하면 오늘 팔로워 수를 읽어 기록해요.</p>
+      <label class="check"><input type="checkbox" id="xList" ${S.xList?'checked':''}><span>팔로워 목록도 수집<span class="muted" style="display:block">새 팔로워와 언팔로워 비교용이에요. 1,000명에 몇 분 걸리고, 자주 하면 X가 계정을 잠시 제한할 수 있어 하루 한 번 이하를 권해요.</span></span></label>
+      <div class="acts"><button type="button" class="btn" id="xGo">X에서 가져오기</button></div>
+    </div>`:''}
+    <div class="panel">
+      <h2>직접 기록</h2>
+      <div class="two" style="margin-top:var(--space-md)"><div><label class="f" for="fDate">날짜</label><input class="in" id="fDate" type="date" value="${today()}"></div>
+      <div><label class="f" for="fCount">팔로워 수</label><input class="in num" id="fCount" type="number" inputmode="numeric" min="0" placeholder="${L?L.count:'예: 1200'}"></div></div>
+      <div class="gap"></div>
+      <label class="f" for="fList">팔로워 목록 (선택)</label>
+      <textarea class="in" id="fList" placeholder="user_one&#10;user_two"></textarea>
+      <p class="note">아이디를 한 줄에 하나씩 붙여 넣거나, X 데이터 아카이브의 follower.js 파일을 불러오세요.</p>
+      <div class="acts"><button type="button" class="${primaryX?'ghost':'btn'}" id="addE">기록 저장</button><span class="ghost file">파일 불러오기<input type="file" id="fFile" accept=".js,.json,.txt,text/*" aria-label="팔로워 목록 파일 불러오기"></span></div>
+    </div>
+  </section>
   ${diffHtml(s.E)}
-  <div class="card"><h2>기록</h2>${s.E.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th style="text-align:right">팔로워</th><th style="text-align:right">변화</th><th></th></tr></thead><tbody>${[...s.E].reverse().map((e,i,R)=>{const p=R[i+1];const d=p?e.count-p.count:null;return`<tr><td>${esc(e.date)}${e.list?` <span class="sub">· 목록 ${fmt(e.list.length)}</span>`:''}</td><td class="n">${fmt(e.count)}</td><td class="n ${cls(d)}">${d===null?'':sgn(d)}</td><td class="n"><button class="x" data-del="${esc(e.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">아직 기록이 없어요. 위에서 오늘의 팔로워 수를 입력해 보세요.</p>'}</div>`;
+  <section class="log panel"><h2>기록</h2>${s.E.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th class="r">팔로워</th><th class="r">변화</th><th class="r"><span class="visually-hidden">삭제</span></th></tr></thead><tbody>${[...s.E].reverse().map((e,i,R)=>{const p=R[i+1];const d=p?e.count-p.count:null;return`<tr><td class="num">${esc(e.date)}${e.list?`<span class="muted">목록 ${fmt(e.list.length)}명</span>`:''}</td><td class="r num">${fmt(e.count)}</td><td class="r num ${cls(d)}">${d===null?'':sgn(d)}</td><td class="r"><button type="button" class="ghost sm quiet" data-del="${esc(e.id)}" aria-label="${esc(e.date)} 기록 삭제">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="muted">아직 기록이 없어요. ${HAS_X?'X에서 가져오거나 ':''}오늘의 팔로워 수를 직접 입력해 보세요.</p>`}</section>`;
+  $('#editAcc').onclick=()=>editAcc(a);
   M.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;save();render()});
   M.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('이 기록을 삭제할까요?',()=>{a.entries=a.entries.filter(e=>e.id!==b.dataset.del);save();render()}));
   if(HAS_X){$('#xList').onchange=e=>{S.xList=e.target.checked;save()};$('#xGo').onclick=()=>Android.fetchX(a.handle,!!S.xList)}
@@ -218,14 +330,14 @@ function render(){
 
 function diffHtml(E){
   const kind=e=>e.list.length&&/^\d+$/.test(e.list[0])?'id':'name';
-  let W=E.filter(e=>e.list);if(W.length){const k=kind(W[W.length-1]);W=W.filter(e=>kind(e)===k)}if(W.length<2)return`<div class="card"><h2>새 팔로워 · 언팔로워</h2><p class="sub" style="margin:0">팔로워 목록을 포함한 기록이 두 개 이상 있으면 누가 새로 팔로우했고 누가 떠났는지 비교해 줘요.${W.length===1?' (현재 목록 1개)':''}</p></div>`;
+  let W=E.filter(e=>e.list);if(W.length){const k=kind(W[W.length-1]);W=W.filter(e=>kind(e)===k)}
+  if(W.length<2)return`<section class="diff panel"><h2>새 팔로워와 언팔로워</h2><p class="muted">팔로워 목록이 담긴 기록이 두 개 쌓이면 누가 새로 오고 누가 떠났는지 비교해 줘요.${W.length===1?' 지금은 목록이 하나 있어요.':''}</p></section>`;
   const B=W[W.length-1],A=W[W.length-2],sa=new Set(A.list),sb=new Set(B.list);
   const nu=B.list.filter(x=>!sa.has(x)),gone=A.list.filter(x=>!sb.has(x));
-  const box=(t,arr,c)=>`<div><h2>${t} <span class="${c}">${fmt(arr.length)}</span></h2>${arr.length?`<div class="names">${arr.slice(0,500).map(x=>/^\d+$/.test(x)?`<span>ID ${esc(x)}</span>`:`<span>@${esc(x)}</span>`).join('')}</div>`:'<p class="sub">없음</p>'}</div>`;
-  return`<div class="card"><p class="sub" style="margin-top:0">${esc(A.date)} → ${esc(B.date)} 목록 비교</p><div class="cols">${box('새 팔로워',nu,'up')}${box('언팔로워',gone,'down')}</div></div>`;
+  const box=(t,arr,c,k)=>`<div class="${k}"><h3>${t}<span class="num ${c}">${fmt(arr.length)}명</span></h3>${arr.length?`<div class="names">${arr.slice(0,500).map(x=>/^\d+$/.test(x)?`<span>ID ${esc(x)}</span>`:`<span>@${esc(x)}</span>`).join('')}</div>`:'<p class="muted" style="margin-top:var(--space-xs)">없어요</p>'}</div>`;
+  return`<section class="diff panel"><h2>새 팔로워와 언팔로워</h2><p class="muted">${esc(kd(A.date))} 목록과 ${esc(kd(B.date))} 목록을 비교했어요.</p><div class="cols">${box('새 팔로워',nu,'up','new')}${box('언팔로워',gone,'down','gone')}</div></section>`;
 }
 
-const HAS_X=!!(window.Android&&Android.fetchX);
 window.onXResult=()=>{
   let r;try{r=JSON.parse(Android.takeXResult())}catch(e){toast('가져온 결과를 읽지 못했어요');return}
   if(r.error){toast(r.error);return}
@@ -234,43 +346,44 @@ window.onXResult=()=>{
   const date=today();let list,msg=`오늘 팔로워 ${fmt(r.count)}명을 기록했어요`;
   if(Array.isArray(r.list)){
     const ok=!r.partial&&r.list.length>=r.count*0.9;
-    if(ok){list=r.list.map(String);msg+=` · 목록 ${fmt(list.length)}명`}
-    else msg+=` · 목록이 ${fmt(r.list.length)}/${fmt(r.count)}명만 모여 비교에는 쓰지 않았어요`;
+    if(ok){list=r.list.map(String);msg+=`. 목록 ${fmt(list.length)}명도 저장했어요`}
+    else msg+=`. 목록은 ${fmt(r.list.length)}/${fmt(r.count)}명만 모여 비교에 쓰지 않았어요`;
   }
   if(r.approx)msg+=' (화면 표기 기준 근사값)';
   a.entries=a.entries.filter(e=>e.date!==date);
   a.entries.push({id:uid(),date,count:r.count,list,src:'x',at:Date.now()});
   S.active=a.id;save();render();toast(msg);
 };
+
 let ro=null;
 function chart(E){
   const svg=$('#svg'),tip=$('#tip');if(ro)ro.disconnect();
   const draw=()=>{
     const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
     let D=E;if(S.range&&E.length){const t=dnum(E[E.length-1].date)-S.range;D=E.filter(e=>dnum(e.date)>=t)}
-    if(D.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#b3a3bf" font-size="14">기록이 두 개 이상이면 그래프가 그려져요</text>`;svg.onpointermove=null;return}
-    const pl=W<520?44:60,pr=14,pt=14,pb=28;
+    if(D.length<2){svg.innerHTML=`<text class="none" x="${W/2}" y="${H/2}" text-anchor="middle">기록이 두 개 이상이면 그래프가 그려져요</text>`;svg.onpointermove=null;return}
+    const pl=W<520?44:56,pr=12,pt=12,pb=28;
     const xs=D.map(e=>dnum(e.date)),ys=D.map(e=>e.count);
     let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0=Math.max(0,y0-pad);y1+=pad;
     const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
     const ticks=[];const st=Math.pow(10,Math.floor(Math.log10((y1-y0)/4)));const step=[1,2,5,10].map(m=>m*st).find(s=>(y1-y0)/s<=5)||st*10;
     for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)ticks.push(v);
     const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(v>=1e5?0:1)+'K':fmt(v);
-    const dl=n=>{const d=new Date(n*864e5);return`${d.getUTCMonth()+1}.${d.getUTCDate()}`};
+    const dl=n=>{const d=new Date(n*864e5);return`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`};
     const path=D.map((e,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(e.count).toFixed(1)).join('');
     const area=path+`L${X(x1)} ${H-pb}L${X(x0)} ${H-pb}Z`;
-    svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3" stop-opacity=".28"/><stop offset="1" stop-color="#ff8fa3" stop-opacity="0"/></linearGradient></defs>
-    ${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a2a42" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#b3a3bf" font-size="12">${short(v)}</text>`).join('')}
-    <text x="${pl}" y="${H-8}" fill="#b3a3bf" font-size="12">${dl(x0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" fill="#b3a3bf" font-size="12">${dl(x1)}</text>
-    <path d="${area}" fill="url(#g)"/><path d="${path}" fill="none" stroke="#ff8fa3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${X(x1)}" cy="${Y(ys[ys.length-1])}" r="5" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="2"/>
-    <line id="cx" y1="${pt}" y2="${H-pb}" stroke="#8f7aa8" stroke-width="1" style="display:none"/><circle id="cd" r="5" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="2" style="display:none"/>`;
+    svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></linearGradient></defs>
+    ${ticks.map(v=>`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`).join('')}
+    <text class="tick" x="${pl}" y="${H-8}">${dl(x0)}</text><text class="tick" x="${W-pr}" y="${H-8}" text-anchor="end">${dl(x1)}</text>
+    <path d="${area}" fill="url(#g)"/><path class="ln" d="${path}"/>
+    <circle class="dot" cx="${X(x1)}" cy="${Y(ys[ys.length-1])}" r="5"/>
+    <line class="cross" id="cx" y1="${pt}" y2="${H-pb}" style="display:none"/><circle class="dot" id="cd" r="5" style="display:none"/>`;
     const cx=svg.querySelector('#cx'),cd=svg.querySelector('#cd');
     const hide=()=>{cx.style.display=cd.style.display=tip.style.display='none'};
     svg.onpointermove=ev=>{const r=svg.getBoundingClientRect(),mx=ev.clientX-r.left;let bi=0,bd=1e9;xs.forEach((v,i)=>{const d=Math.abs(X(v)-mx);if(d<bd){bd=d;bi=i}});
       const px=X(xs[bi]),py=Y(ys[bi]),p=bi?ys[bi]-ys[bi-1]:null;
       cx.setAttribute('x1',px);cx.setAttribute('x2',px);cd.setAttribute('cx',px);cd.setAttribute('cy',py);cx.style.display=cd.style.display='';
-      tip.innerHTML=`<b>${fmt(ys[bi])}명</b> · ${esc(D[bi].date)}${p===null?'':` <span class="${cls(p)}">${sgn(p)}</span>`}`;tip.style.display='block';
+      tip.innerHTML=`<b class="num">${fmt(ys[bi])}명</b> <span class="muted">${esc(D[bi].date)}</span>${p===null?'':` <span class="num ${cls(p)}">${sgn(p)}</span>`}`;tip.style.display='block';
       tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,py-44)+'px'};
     svg.onpointerleave=hide;
   };
