@@ -1,7 +1,6 @@
 /* Authors the deck's 3D models and exports them as binary glTF (.glb).
    Runs in a browser page (see build-models.mjs). Units: 1 = 10 cm.
    Texture sources, all public domain / CC0:
-     brushed_concrete_04  Poly Haven (CC0)            -> monolith slate
      earth_*              NASA Blue Marble / Black Marble via three.js examples */
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
@@ -22,50 +21,23 @@ function canvasTex(w, h, draw, srgb = true) {
 }
 const mesh = (name, geo, mat, p = [0, 0, 0], r = [0, 0, 0]) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(...p); m.rotation.set(...r); return m; };
 const rbox = (w, h, d, r, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, r);
-/* planar box projection so a tiling texture keeps its real-world scale on any face */
-function boxUV(geo, size) {
-  const P = geo.attributes.position, N = geo.attributes.normal, uv = new Float32Array(P.count * 2);
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i));
-    let u, v; if (ay >= ax && ay >= az) { u = x; v = z; } else if (ax >= az) { u = z; v = y; } else { u = x; v = y; }
-    uv[i * 2] = u / size; uv[i * 2 + 1] = v / size;
-  }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
-}
 const place = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
 const merge = gs => mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g).map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }));
 
 const steelM = () => Object.assign(new THREE.MeshStandardMaterial({ color: 0x9ba1aa, roughness: .26, metalness: 1 }), { name: 'Steel' });
-const blackM = () => Object.assign(new THREE.MeshBasicMaterial({ color: 0x010102 }), { name: 'Void' });
 
-/* ---------------------------------------------------------------- monolith */
-async function monolith() {
-  const root = new THREE.Group(); root.name = 'Monolith';
-  const W = 6, H = 160, D = 3.2, F = D / 2, SLITY = 4.4, KEYY = 12.4, KH = 4.2;
-  const slate = new THREE.MeshStandardMaterial({
-    name: 'Slate', color: 0x1c1f27, roughness: 1, metalness: .18,
-    map: await tex('tex/bc4_diff.jpg', true), roughnessMap: await tex('tex/bc4_rough.jpg', false), normalMap: await tex('tex/bc4_nor_gl.jpg', false), normalScale: new THREE.Vector2(.55, .55)
-  });
-  const slab = boxUV(place(rbox(W, H, D, .06, 4), 0, H / 2, 0), 4.2);
-  root.add(mesh('Slab', slab, slate));
-  root.add(mesh('Plinth', boxUV(place(rbox(W + .5, .16, D + .5, .04, 3), 0, .08, 0), 4.2), slate));
-  const steel = steelM(), black = blackM();
-  /* receipt slit: machined plate, hairline gap, four countersunk screws */
-  root.add(mesh('SlitPlate', rbox(3.3, .26, .05, .014), steel, [0, SLITY, F + .025]));
-  root.add(mesh('SlitGap', new THREE.BoxGeometry(3.04, .05, .012), black, [0, SLITY, F + .046]));
-  const screws = merge([-1.55, 1.55].flatMap(x => [-.075, .075].map(y => place(new THREE.CylinderGeometry(.018, .012, .012, 16), x, SLITY + y, F + .052, PI / 2))));
-  root.add(mesh('SlitScrews', screws, Object.assign(new THREE.MeshStandardMaterial({ color: 0x5d636c, roughness: .4, metalness: 1 }), { name: 'Screw' })));
-  root.add(mesh('StatusStrip', new THREE.BoxGeometry(2.2, .022, .012), Object.assign(new THREE.MeshBasicMaterial({ color: 0x35d07f }), { name: 'Status' }), [0, SLITY - .44, F + .006]));
-  /* key chamber: deep glass slit, gold light core, gyro rings */
-  root.add(mesh('KeyBack', new THREE.PlaneGeometry(.5, KH), black, [0, KEYY, F + .003]));
-  const fr = [];
-  for (const sx of [-1, 1]) fr.push(place(rbox(.04, KH + .08, .34, .012), sx * .27, KEYY, F + .17));
-  for (const sy of [-1, 1]) fr.push(place(rbox(.58, .04, .34, .012), 0, KEYY + sy * (KH / 2 + .02), F + .17));
-  root.add(mesh('KeyFrame', merge(fr), steel));
-  root.add(mesh('KeyGlass', new THREE.PlaneGeometry(.5, KH), Object.assign(new THREE.MeshStandardMaterial({ color: 0xdde6f0, transparent: true, opacity: .1, roughness: .03, metalness: .1 }), { name: 'Glass' }), [0, KEYY, F + .33]));
-  root.add(mesh('KeyCore', new THREE.CylinderGeometry(.016, .016, KH - .5, 12), Object.assign(new THREE.MeshBasicMaterial({ color: 0xffc766 }), { name: 'Core' }), [0, KEYY, F + .16]));
+/* ---------------------------------------------------------------- server key: a light filament sealed in a glass capsule, gyro rings */
+function key() {
+  const root = new THREE.Group(); root.name = 'Key';
+  const steel = steelM();
+  const L = 1.9, R = .34;
+  root.add(mesh('KeyGlass', new THREE.CapsuleGeometry(R, L, 12, 48), Object.assign(new THREE.MeshStandardMaterial({ color: 0xe6eef8, transparent: true, opacity: .14, roughness: .04, metalness: .1 }), { name: 'Glass' })));
+  root.add(mesh('KeyCore', new THREE.CylinderGeometry(.03, .03, L + .2, 16), Object.assign(new THREE.MeshBasicMaterial({ color: 0xffc766 }), { name: 'Core' })));
+  /* machined end caps that hold the capsule */
+  const cap = y => { const pts = [[0, 0], [.2, 0], [.36, .05], [.4, .14], [.38, .2], [.24, .26], [.12, .4], [0, .42]].map(([x, h]) => new THREE.Vector2(x, h)); const g = new THREE.LatheGeometry(pts, 48); return y > 0 ? place(g, 0, L / 2 + R - .16, 0) : place(g, 0, -(L / 2 + R - .16), 0, PI); };
+  root.add(mesh('KeyCaps', merge([cap(1), cap(-1)]), steel));
   const gold = Object.assign(new THREE.MeshStandardMaterial({ color: 0xd9ac55, metalness: 1, roughness: .22, emissive: 0x8a5200, emissiveIntensity: .3 }), { name: 'Gold' });
-  [.21, .17, .13].forEach((r, i) => root.add(mesh('Ring' + i, new THREE.TorusGeometry(r, .008, 10, 96), gold, [0, KEYY, F + .16])));
+  [1.32, 1.12, .92].forEach((r, i) => root.add(mesh('Ring' + i, new THREE.TorusGeometry(r, .022, 12, 128), gold)));
   return root;
 }
 
@@ -170,7 +142,7 @@ async function glb(obj) {
 window.build = async () => {
   await document.fonts.ready;
   const out = {};
-  for (const [n, f] of [['monolith', monolith], ['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth]]) out[n] = await glb(await f());
+  for (const [n, f] of [['key', key], ['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth]]) out[n] = await glb(await f());
   return out;
 };
 window.ready = true;

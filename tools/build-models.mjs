@@ -15,10 +15,8 @@ const root = path.resolve(here, '..');
 const cache = path.join(here, '.cache');
 fs.mkdirSync(cache, { recursive: true });
 
-const PH = 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete_04/brushed_concrete_04_';
 const NASA = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/';
 const TEX = {
-  'bc4_diff.jpg': PH + 'diff_1k.jpg', 'bc4_rough.jpg': PH + 'rough_1k.jpg', 'bc4_nor_gl.jpg': PH + 'nor_gl_1k.jpg',
   'earth_atmos_2048.jpg': NASA + 'earth_atmos_2048.jpg', 'earth_lights_2048.png': NASA + 'earth_lights_2048.png',
   'earth_specular_2048.jpg': NASA + 'earth_specular_2048.jpg', 'earth_clouds_1024.png': NASA + 'earth_clouds_1024.png'
 };
