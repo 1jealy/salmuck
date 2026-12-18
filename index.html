@@ -7,7 +7,7 @@
 <meta name="claude:search" content="지루한 흰색 발표 슬라이드 한 장에서 시작해 웹게임 점수 조작, HMAC 서명, 무차별 대입, 볼츠만 엔트로피와 란다우어 원리를 거쳐 256비트 키를 깨는 데 드는 최소 에너지까지 한 비트씩 넘겨 보는 인터랙티브 3D 웹 프레젠테이션. 클릭, 스페이스, 화살표 키로 넘긴다. 슬라이드 글자가 직접 고쳐지고, 물체가 슬라이드 테두리를 뚫고 나가며, 건전지에서 지구, 태양, 태양 18억 6천만 개까지 커졌다가 다시 흰 슬라이드로 돌아온다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--sel:#2f6fde}
 *{box-sizing:border-box}
@@ -31,19 +31,24 @@ body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,
 .wdots{display:flex;gap:10px}.wdots i{width:14px;height:14px;border-radius:50%;background:#cdd1d8}
 .url{flex:1;height:38px;border-radius:19px;background:#fff;border:1px solid #dadde3;display:flex;align-items:center;gap:12px;padding:0 20px;font:400 21px "IBM Plex Mono",monospace;color:#353c49}
 .wbody{position:absolute;top:58px;left:0;right:0;bottom:0;display:flex}
-.page{position:relative;width:1080px;height:100%;flex:none;background-color:#0b1531;background-image:linear-gradient(rgba(122,150,255,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(122,150,255,.085) 1px,transparent 1px);background-size:36px 36px;background-position:-1px -1px;color:#e9eeff;overflow:hidden}
-.page .hd{position:absolute;left:64px;top:40px;display:flex;align-items:center;gap:16px;font-size:22px;color:#93a3d6;letter-spacing:.02em}
-.page h1{position:absolute;left:64px;top:92px;margin:0;font-size:54px;font-weight:700;letter-spacing:-.01em;color:#fff;line-height:1.2}
-.page .th{position:absolute;left:64px;right:64px;top:196px;height:34px;display:flex;align-items:center;font-size:19px;color:#6c7cab;border-bottom:1px solid rgba(140,160,230,.28)}
-.rows{position:absolute;left:64px;right:64px;top:232px;height:420px}
-.row{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;border-bottom:1px solid rgba(140,160,230,.13);transition:transform .8s cubic-bezier(.62,0,.32,1),background-color .5s;font-size:28px;color:#d7defa}
-.rk{width:100px;flex:none;display:flex;align-items:center;font:500 24px "IBM Plex Mono",monospace;color:#6c7cab}
-.rk span{display:block;width:44px;text-align:center}
-.nm{flex:1}.sc{font:500 28px "IBM Plex Mono",monospace;color:#c9d3fb;text-align:right}
-.th .sc{font:inherit;color:inherit}
-.row.me{background-color:rgba(91,140,255,.13);box-shadow:inset 4px 0 0 #5b8cff}
-.row.me .nm{color:#fff;font-weight:500}
-.row.me.flash{background-color:rgba(120,165,255,.42)}
+.page{position:relative;width:1080px;height:100%;flex:none;background-color:#070a1b;background-image:linear-gradient(rgba(90,110,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(90,110,200,.05) 1px,transparent 1px);background-size:40px 40px;color:#eef1ff;overflow:hidden;font-family:"Noto Sans KR",sans-serif;text-align:center}
+.page h2{position:absolute;left:0;right:0;top:30px;margin:0;font:400 56px/1.1 "Black Han Sans","Noto Sans KR",sans-serif;color:#eef1ff}
+.modes{position:absolute;left:0;right:0;top:110px;display:flex;gap:11px;justify-content:center}
+.modes span{background:#141b38;color:#eef1ff;border:1.4px solid #465384;border-radius:13px;padding:10px 21px;font-size:20px;line-height:1.4}
+.modes .on{background:#ffd23f;border-color:#ffd23f;color:#171b30;font-weight:700}
+.lbmine{position:absolute;left:0;right:0;top:174px;font-size:21px;color:#9aa3c7}
+.lb{position:absolute;left:154px;width:772px;top:220px;height:404px;border:1.4px solid #26305c;border-radius:19px;background:#0e1430;overflow:hidden;text-align:left}
+.row{position:absolute;left:0;right:0;top:0;height:63px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;padding:0 22px 0 18px;border-bottom:1.4px solid #1d2650;transition:transform .8s cubic-bezier(.62,0,.32,1),background-color .5s}
+.rk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:500 19px "JetBrains Mono",monospace;background:#1d2650;color:#9aa3c7}
+.rk.r1{background:#fbbf24;color:#3b2a00}.rk.r2{background:#cbd5e1;color:#1e293b}.rk.r3{background:#d97706;color:#2a1600}
+.nm{font-weight:700;font-size:22px;line-height:1.25;color:#eef1ff;overflow:hidden;white-space:nowrap}
+.nm .bd{font-size:15px;font-weight:500;background:#7e22ce;color:#f5d0fe;border-radius:8px;padding:0 8px;margin-left:8px;vertical-align:2px}
+.nm .dt{display:block;font-size:16px;color:#9aa3c7;font-weight:400}
+.sc{font:500 23px "JetBrains Mono",monospace;color:#ffd23f;text-align:right}
+.sc i{font:400 20px "Noto Sans KR",sans-serif;font-style:normal}
+.row.me{background-color:#2a2350;box-shadow:inset 4px 0 0 #ffd23f}
+.row.me.flash{background-color:#4a3c7e}
+.lbclose{position:absolute;left:50%;top:640px;transform:translateX(-50%);background:#ffd23f;color:#2a1c00;font:700 23px "Noto Sans KR",sans-serif;padding:13px 40px;border-radius:18px;box-shadow:0 6px 0 #b45309}
 .dev{flex:1;background:#202124;color:#e8eaed;position:relative;border-left:1px solid #3c4043;font:400 22px/1.45 "IBM Plex Mono","Noto Sans KR",monospace;overflow:hidden}
 .dtab{height:50px;background:#292a2d;border-bottom:1px solid #3c4043;display:flex;align-items:flex-end;gap:30px;padding:0 26px;font:400 19px "Noto Sans KR",sans-serif;color:#9aa0a6}
 .dtab span{padding-bottom:13px}.dtab .on{color:#e8eaed;box-shadow:inset 0 -3px 0 #8ab4f8}
@@ -117,10 +122,11 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
     <div class="wbar"><div class="wdots"><i></i><i></i><i></i></div><div class="url"><svg width="14" height="18" viewBox="0 0 14 18"><rect x="1.5" y="7.6" width="11" height="9" rx="1.6" fill="none" stroke="#6b7383" stroke-width="1.6"/><path d="M4.2 7.6V5.1a2.8 2.8 0 0 1 5.6 0v2.5" fill="none" stroke="#6b7383" stroke-width="1.6"/></svg>science-squad-buram.netlify.app</div></div>
     <div class="wbody">
       <div class="page">
-        <div class="hd"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 2.6 35.1 11.3v17.4L20 37.4 4.9 28.7V11.3z" fill="none" stroke="#7aa2ff" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="11" ry="4.1" fill="none" stroke="#c9d6ff" stroke-width="1.3" transform="rotate(30 20 20)"/><ellipse cx="20" cy="20" rx="11" ry="4.1" fill="none" stroke="#c9d6ff" stroke-width="1.3" transform="rotate(-30 20 20)"/><ellipse cx="20" cy="20" rx="11" ry="4.1" fill="none" stroke="#c9d6ff" stroke-width="1.3" transform="rotate(90 20 20)"/><circle cx="20" cy="20" r="2.3" fill="#7aa2ff"/></svg>불암고 과학 특공대</div>
-        <h1>명예의 전당</h1>
-        <div class="th"><span class="rk">순위</span><span class="nm">닉네임</span><span class="sc">점수</span></div>
-        <div class="rows" id="rows"></div>
+        <h2>명예의 전당</h2>
+        <div class="modes"><span class="on">점수순</span><span>생존 시간순</span><span>이전 기록</span></div>
+        <div class="lbmine" id="lbmine"></div>
+        <div class="lb" id="rows"></div>
+        <div class="lbclose">닫기</div>
       </div>
       <div class="dev" id="dev">
         <div class="dtab"><span>Elements</span><span class="on">Console</span><span>Sources</span><span>Network</span></div>
@@ -162,6 +168,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+/* 3D models (models/*.glb, authored by tools/build-models.mjs) start loading right away */
+const GLB_NAMES = ['monolith', 'battery', 'chamber', 'parts', 'earth'];
+const GLB_P = Promise.all(GLB_NAMES.map(n => new GLTFLoader().loadAsync(`models/${n}.glb`)));
 
 /* ============================================================ utilities */
 const $ = s => document.querySelector(s);
@@ -457,20 +467,28 @@ function layout(n) { slideEl.classList.toggle('L-title', n === 'title'); slideEl
 const vis = (el, on) => { el.style.display = on ? 'block' : 'none'; };
 
 /* ============================================================ hall of fame + devtools inside the slide */
-const BOARD0 = [['양자얽힘', 98420], ['맥스웰의악마', 76310], ['슈뢰딩거냥', 51940], ['아보가드로수', 37205], ['이의현코딩개못함', 24850], ['광합성장인', 19770]];
-const RKC = ['#e8b94a', '#b9c3cf', '#cf8f5e'];
-const rankSVG = k => k <= 3 ? `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18.5" fill="none" stroke="${RKC[k - 1]}" stroke-width="2.4"/><text x="22" y="29.6" text-anchor="middle" fill="${RKC[k - 1]}" font-size="21" font-weight="500" font-family="IBM Plex Mono, monospace">${k}</text></svg>` : `<span>${k}</span>`;
+/* the real board (score order, survival time, kills, level); the player's own record is the one row inserted */
+const BOARD0 = [
+  ['하츠네미쿠의반지름', 474500, '60:00.0 · 처치 43550 · Lv 67'], ['자연철학자피타고라스', 441695, '58:47.6 · 처치 37906 · Lv 61', 1], ['움마다윗소스', 439815, '59:21.8 · 처치 37701 · Lv 61', 1],
+  ['물리탈출은지능순', 421630, '60:00.0 · 처치 38263 · Lv 61'], ['이의현코딩개못함', 24850, '06:12.4 · 처치 2296 · Lv 24'], ['누구게', 13215, '03:37.4 · 처치 1213 · Lv 18'],
+  ['딥식', 3020, '02:00.0 · 처치 242 · Lv 1'], ['테스트', 1935, '01:33.4 · 처치 147 · Lv 5'], ['OCCUPY', 750, '00:30.0 · 처치 60 · Lv 1'], ['w', 275, '00:33.2 · 처치 11 · Lv 2'],
+  ['딥식조작테스트', 255, '00:27.7 · 처치 12 · Lv 2'], ['꿈빛파티시엘을가져가', 125, '00:15.1 · 처치 5 · Lv 1'], ['크롬테스트', 115, '00:15.0 · 처치 4 · Lv 1']];
 const fmt = n => Math.round(n).toLocaleString('en-US');
-const BRD = BOARD0.map(([n, sc], i) => {
+const BRD = BOARD0.map(([n, sc, dt, all], i) => {
   const el = document.createElement('div'); el.className = 'row' + (i === 4 ? ' me' : '');
-  el.innerHTML = '<div class="rk"></div><div class="nm"></div><div class="sc"></div>'; el.querySelector('.nm').textContent = n; $('#rows').appendChild(el);
+  el.innerHTML = '<div class="rk"></div><div class="nm"><span class="n"></span><span class="dt"></span></div><div class="sc"></div>';
+  el.querySelector('.n').textContent = n; el.querySelector('.dt').textContent = dt;
+  if (all) el.querySelector('.n').insertAdjacentHTML('afterend', '<span class="bd">올클리어</span>');
+  $('#rows').appendChild(el);
   return { n, s: sc, s0: sc, el, sc: el.querySelector('.sc') };
 });
 const ME = BRD[4];
+const scoreHTML = v => fmt(v) + '<i>점</i>';
 function boardDraw(instant) {
   BRD.slice().sort((a, b) => b.s - a.s).forEach((b, k) => {
-    b.el.style.transition = instant ? 'none' : ''; b.el.style.transform = `translateY(${k * 70}px)`;
-    b.el.querySelector('.rk').innerHTML = rankSVG(k + 1); b.sc.textContent = fmt(b.s);
+    b.el.style.transition = instant ? 'none' : ''; b.el.style.transform = `translateY(${k * 63}px)`;
+    const rk = b.el.querySelector('.rk'); rk.className = 'rk' + (k < 3 ? ' r' + (k + 1) : ''); rk.textContent = k + 1; b.sc.innerHTML = scoreHTML(b.s);
+    if (b === ME) $('#lbmine').textContent = `내 최고 점수 ${fmt(b.s)}점 · 전체 ${BRD.length}명 중 ${k + 1}위`;
   });
 }
 function boardReset() { BRD.forEach(b => { b.s = b.s0; }); ME.el.classList.remove('flash'); boardDraw(true); }
@@ -483,6 +501,10 @@ function cIn(i, str, t0) { at(t0, () => { $('#ci' + i).style.display = 'block'; 
 function cOut(i, html, t, err) { at(t, () => { const o = $('#co' + i); o.className = 'cl ' + (err ? 'err' : 'out'); o.innerHTML = (err ? ERRX : CHEV_OUT) + html; o.style.display = 'block'; if (!err) AU.tick(); }); }
 
 /* ============================================================ three.js setup */
+const GLB = {};
+try { (await GLB_P).forEach((g, i) => { GLB[GLB_NAMES[i]] = g.scene; }); }
+catch (e) { document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:24px;bottom:16px;margin:0;font:400 15px sans-serif;color:#888">3D 모델을 불러오지 못했습니다: ' + String(e.message || e).replace(/</g, '&lt;') + '</p>'); throw e; }
+const node = (root, name) => { const o = root.getObjectByName(name); if (!o) throw new Error('model node missing: ' + name); return o; };
 const glc = $('#gl');
 const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -576,36 +598,24 @@ const slideToRoom = (px, py, z = 0) => new THREE.Vector3((px - 960) / 120, 5 + (
 const MONO = (() => {
   const g = new THREE.Group(); g.position.set(25, 0, -15); g.rotation.y = -.42; room.add(g);
   const W = 6, H = 160, D = 3.2, F = D / 2, SLITY = 4.4, KEYY = 12.4, KH = 4.2;
-  const slate = new THREE.MeshStandardMaterial({ color: 0x0b0c0f, roughness: .6, metalness: .22 });
+  const M = GLB.monolith; g.add(M);
+  const slab = node(M, 'Slab'), slate = slab.material;
   slate.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMP = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP;').replace('#include <dithering_fragment>', `#include <dithering_fragment>
-  float hy = vMP.y + ${(H / 2).toFixed(1)};
+  float hy = vMP.y;
   float sd = abs(fract(hy / 6.4 + .5) - .5) * 6.4, sw = fwidth(hy);
-  gl_FragColor.rgb += vec3(.035) * (1. - smoothstep(0., sw * 1.4, sd - .006));
+  gl_FragColor.rgb += vec3(.03) * (1. - smoothstep(0., sw * 1.4, sd - .006)) * step(1., hy);
   gl_FragColor *= 1. - smoothstep(13., 72., hy);`);
   };
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(new THREE.BoxGeometry(W, H, D), slate, 0, H / 2, 0).receiveShadow = true;
-  const steel = new THREE.MeshStandardMaterial({ color: 0x9ba1aa, roughness: .26, metalness: 1 });
-  const black = new THREE.MeshBasicMaterial({ color: 0x010102 });
-  /* receipt slit: machined plate with a hairline gap */
-  add(new THREE.BoxGeometry(3.3, .24, .04), steel, 0, SLITY, F + .02);
-  add(new THREE.BoxGeometry(3.04, .05, .02), black, 0, SLITY, F + .043);
-  const stripM = new THREE.MeshBasicMaterial({ color: 0x35d07f });
-  add(new THREE.BoxGeometry(2.2, .022, .012), stripM, 0, SLITY - .44, F + .006);
+  slab.receiveShadow = true; node(M, 'Plinth').receiveShadow = true;
+  const stripM = node(M, 'StatusStrip').material;
   const stripGlow = addSprite(g, 0x35d07f); stripGlow.position.set(0, SLITY - .44, F + .1); stripGlow.scale.set(3.6, .55, 1);
-  /* key chamber: a deep glass slit with a thin gold light core and gyro rings */
-  add(new THREE.PlaneGeometry(.5, KH), black, 0, KEYY, F + .003);
-  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.035, KH + .07, .34), steel, sx * .267, KEYY, F + .17);
-  for (const sy of [-1, 1]) add(new THREE.BoxGeometry(.57, .035, .34), steel, 0, KEYY + sy * (KH / 2 + .017), F + .17);
-  const glass = add(new THREE.PlaneGeometry(.5, KH), new THREE.MeshStandardMaterial({ color: 0xdde6f0, transparent: true, opacity: .1, roughness: .03, metalness: .1, envMapIntensity: 2.4, depthWrite: false }), 0, KEYY, F + .33);
-  const coreM = new THREE.MeshBasicMaterial({ color: 0xffc766 });
-  add(new THREE.CylinderGeometry(.016, .016, KH - .5, 10), coreM, 0, KEYY, F + .16);
+  Object.assign(node(M, 'KeyGlass').material, { depthWrite: false, envMapIntensity: 2.4 });
+  const coreM = node(M, 'KeyCore').material;
   const glowA = addSprite(g, 0xffc46a), glowB = addSprite(g, 0xff9d3a);
   glowA.position.set(0, KEYY, F + .18); glowA.scale.set(.34, KH * .98, 1); glowB.position.set(0, KEYY, F + .2); glowB.scale.set(1.1, KH * 1.15, 1);
-  const ringM = new THREE.MeshStandardMaterial({ color: 0xd9ac55, metalness: 1, roughness: .22, emissive: 0x8a5200, emissiveIntensity: .3 });
-  const rings = [.21, .17, .13].map(r => add(new THREE.TorusGeometry(r, .008, 8, 72), ringM, 0, KEYY, F + .16));
+  const rings = [0, 1, 2].map(k => node(M, 'Ring' + k)), ringM = rings[0].material;
   const lamp = new THREE.PointLight(0xffb45a, 0, 3.5, 2); lamp.position.set(0, KEYY, F + .25); g.add(lamp);
   /* soft contact shadow so it stands on the floor */
   const cs = canvasTex(128, 128, g2 => { const r = g2.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = r; g2.fillRect(0, 0, 128, 128); });
@@ -740,7 +750,7 @@ tileMat.onBeforeCompile = sh => {
     'vec2 te = min(vTu, 1. - vTu); float ed = smoothstep(.035, .09, min(te.x, te.y));\n' +
     'vec4 diffuseColor = vec4( vFz > .5 ? mix(vec3(.38), vec3(.9), ed) : (vFz < -.5 ? mix(vec3(.11), vec3(.025), ed) : vec3(.35)), opacity );');
 };
-const tileM = new THREE.InstancedMesh(new THREE.BoxGeometry(.36, .36, .1), tileMat, TN); tileM.castShadow = true; tileG.add(tileM);
+const tileM = new THREE.InstancedMesh(node(GLB.parts, 'Tile').geometry, tileMat, TN); tileM.castShadow = true; tileG.add(tileM);
 const tileA = new Float32Array(TN), tileB = new Uint8Array(TN);
 let CNT = 0;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -774,16 +784,10 @@ const NPART = 40, TRK = 8;
 const BOX = (() => {
   const g = new THREE.Group(); g.position.copy(BOXPOS); room.add(g);
   const hx = 1.8, hy = 1.1, hz = 1.1;
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, hy * 2, hz * 2), new THREE.MeshStandardMaterial({ color: 0xe3ecf7, transparent: true, opacity: .13, roughness: .04, metalness: 0, envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide }));
-  g.add(glass);
-  const frameM = new THREE.MeshStandardMaterial({ color: 0x2b2d32, roughness: .4, metalness: .6, emissive: 0xff5a1a, emissiveIntensity: 0 });
-  const e = .045;
-  for (const [sx, sy, sz, px, py, pz] of [
-    [hx * 2 + e, e, e, 0, hy, hz], [hx * 2 + e, e, e, 0, -hy, hz], [hx * 2 + e, e, e, 0, hy, -hz], [hx * 2 + e, e, e, 0, -hy, -hz],
-    [e, hy * 2, e, -hx, 0, hz], [e, hy * 2, e, hx, 0, hz], [e, hy * 2, e, -hx, 0, -hz], [e, hy * 2, e, hx, 0, -hz],
-    [e, e, hz * 2, -hx, hy, 0], [e, e, hz * 2, hx, hy, 0], [e, e, hz * 2, -hx, -hy, 0], [e, e, hz * 2, hx, -hy, 0]]) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), frameM); m.position.set(px, py, pz); m.castShadow = true; g.add(m);
-  }
+  const CH = GLB.chamber; g.add(CH);
+  Object.assign(node(CH, 'Glass').material, { depthWrite: false, envMapIntensity: 1.8 });
+  const frameM = node(CH, 'Frame').material;
+  ['Frame', 'Plate', 'Rod', 'Grip', 'EndCap', 'Bolts', 'Collar'].forEach(n => { node(CH, n).castShadow = true; });
   /* laser divider sheet at x = 0 */
   const laserM = new THREE.ShaderMaterial({
     uniforms: { t: { value: 0 }, op: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -810,19 +814,8 @@ void main(){
   trG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NPART * (TRK - 1) * 2 * 3), 3));
   trG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NPART * (TRK - 1) * 2 * 4), 4));
   const trails = new THREE.LineSegments(trG, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); trails.frustumCulled = false; g.add(trails);
-  /* machined piston */
-  const pist = new THREE.Group(); g.add(pist);
-  const metal = new THREE.MeshStandardMaterial({ color: 0xc9cdd3, roughness: .22, metalness: 1 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2c31, roughness: .35, metalness: .7 });
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(.08, hy * 2 - .06, hz * 2 - .06), metal); plate.castShadow = true; pist.add(plate);
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(.05, hy * 2 - .22, hz * 2 - .22), dark); rim.position.x = .06; pist.add(rim);
-  for (const [y, z] of [[.6, .6], [.6, -.6], [-.6, .6], [-.6, -.6]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .04, 16), metal); b.rotation.z = PI / 2; b.position.set(.1, y, z); pist.add(b); }
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, 1, 24), metal); rod.rotation.z = PI / 2; rod.castShadow = true; pist.add(rod);
-  const knob = new THREE.Group(); pist.add(knob);
-  const hdl = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .36, 32), dark); hdl.rotation.z = PI / 2; hdl.castShadow = true; knob.add(hdl);
-  for (const x of [-.12, -.04, .04, .12]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.112, .008, 6, 32), metal); r.rotation.y = PI / 2; r.position.x = x; knob.add(r); }
-  const capE = new THREE.Mesh(new THREE.CylinderGeometry(.08, .11, .05, 32), metal); capE.rotation.z = PI / 2; capE.position.x = .2; knob.add(capE);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .14, 32), dark); collar.rotation.z = PI / 2; collar.position.x = hx + .07; collar.visible = false; g.add(collar);
+  /* machined piston (from the model) */
+  const pist = node(CH, 'Piston'), rod = node(CH, 'Rod'), knob = node(CH, 'Knob'), collar = node(CH, 'Collar'); collar.visible = false;
   const P = new Float32Array(NPART * 3), V = new Float32Array(NPART * 3), TR = new Float32Array(NPART * TRK * 3);
   return { g, hx, hy, hz, pist, rod, knob, collar, frameM, labs, laserM, parts, partM, trails, P, V, TR, px: hx, cool: 0, emit: 0 };
 })();
@@ -931,8 +924,8 @@ const dupXYZ = new Float32Array(DN * 3), dupGen = new Uint8Array(DN), dupC = [];
 for (let i = 0; i < DN; i++) { let x = 0, y = 0, z = 0; for (let b = 0; b < 13; b++) { const bit = (i >> b) & 1, j = (b / 3) | 0; if (b % 3 === 0) x |= bit << j; else if (b % 3 === 1) y |= bit << j; else z |= bit << j; } dupXYZ.set([x, y, z], i * 3); dupGen[i] = i ? Math.floor(Math.log2(i)) + 1 : 0; }
 for (let g = 0; g <= 14; g++) { const n = Math.min(2 ** g, DN); let ax = 0, ay = 0, az = 0; for (let i = 0; i < n; i++) { ax = Math.max(ax, dupXYZ[i * 3]); ay = Math.max(ay, dupXYZ[i * 3 + 1]); az = Math.max(az, dupXYZ[i * 3 + 2]); } dupC.push([ax / 2, ay / 2, az / 2]); }
 const dupG = new THREE.Group(); dupG.position.copy(DUPPOS); room.add(dupG);
-const dupBox = new THREE.InstancedMesh(new THREE.BoxGeometry(.29, .29, .29), new THREE.MeshStandardMaterial({ color: 0xeef2f8, roughness: .25, metalness: 0, transparent: true, opacity: .8 }), DN);
-const dupBall = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 10, 6), new THREE.MeshStandardMaterial({ color: 0x2f6fde, roughness: .35 }), DN);
+const dupBox = new THREE.InstancedMesh(node(GLB.parts, 'Cube').geometry, Object.assign(node(GLB.parts, 'Cube').material, { depthWrite: true }), DN);
+const dupBall = new THREE.InstancedMesh(node(GLB.parts, 'Ball').geometry, node(GLB.parts, 'Ball').material, DN);
 dupBox.castShadow = true; dupG.add(dupBox, dupBall);
 let dupLastG = -1;
 function dupUpd() {
@@ -957,19 +950,7 @@ const LINEM = [];
 const BATPOS = new THREE.Vector3(0, .2525, 4.5);
 const BAT = (() => {
   const g = new THREE.Group(); room.add(g);
-  const lab = canvasTex(512, 256, g2 => {
-    g2.fillStyle = '#e4e7eb'; g2.fillRect(0, 0, 512, 256); g2.fillStyle = '#1f2328'; g2.fillRect(0, 0, 512, 62);
-    g2.fillStyle = '#1f2328'; g2.font = '700 64px "Noto Sans KR", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-    g2.save(); g2.translate(128, 160); g2.rotate(-PI / 2); g2.fillText('1.5V', 0, 0); g2.restore();
-    g2.save(); g2.translate(384, 160); g2.rotate(-PI / 2); g2.font = '500 54px "Noto Sans KR", sans-serif'; g2.fillText('AA', 0, 0); g2.restore();
-    g2.fillStyle = '#c9cdd3'; g2.fillRect(0, 250, 512, 6);
-  });
-  const metal = new THREE.MeshStandardMaterial({ color: 0xd0d3d8, roughness: .22, metalness: 1 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(.0725, .0725, .48, 48, 1, true), new THREE.MeshStandardMaterial({ map: lab, roughness: .35, metalness: .25 }));
-  const capB = new THREE.Mesh(new THREE.CylinderGeometry(.071, .071, .012, 48), metal); capB.position.y = -.246;
-  const capT = new THREE.Mesh(new THREE.CylinderGeometry(.068, .0725, .01, 48), metal); capT.position.y = .245;
-  const nub = new THREE.Mesh(new THREE.CylinderGeometry(.027, .029, .016, 32), metal); nub.position.y = .258;
-  [body, capB, capT, nub].forEach(m => { m.castShadow = true; m.receiveShadow = true; g.add(m); });
+  g.add(GLB.battery); GLB.battery.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const spark = addSprite(g, 0x9ec8ff); spark.position.y = .28; spark.scale.setScalar(.001);
   const sl = new THREE.PointLight(0x9ec8ff, 0, 1.5, 2); sl.position.y = .3; g.add(sl);
   /* micro arcs: + terminal to the bottom rim, three layers each (halo, body, hot core) */
@@ -1016,40 +997,35 @@ const VERT = 'varying vec3 vP; varying vec3 vWN; varying vec3 vWP; void main(){ 
 const RE = 6.371e6, RS = 6.957e8, AUM = 1.496e11, PITCH = 2.2 * 2 * RS, NX = 57504, NY = 32346;
 const FOC = { slide: [0, 0, 0], bat: [BATPOS.x * .1, (BATPOS.y - 5) * .1, BATPOS.z * .1], earth: [0, 0, -RE], sun: [AUM, 0, -RE] };
 const earthTilt = new THREE.Group(); earthTilt.rotation.z = .41; cosmos.add(earthTilt);
+/* Earth from earth.glb: NASA day map, night lights, ocean gloss and clouds, lit by one custom shader */
+const EM = node(GLB.earth, 'Earth').material, ECL = node(GLB.earth, 'Clouds').material;
 const earthMat = new THREE.ShaderMaterial({
-  uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, op: { value: 0 }, t: { value: 0 } },
-  vertexShader: VERT, transparent: true,
-  fragmentShader: NOISE + `
-uniform vec3 sunDir; uniform float op; uniform float t;
-varying vec3 vP; varying vec3 vWN; varying vec3 vWP;
+  uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, op: { value: 0 }, t: { value: 0 }, dayT: { value: EM.map }, nightT: { value: EM.emissiveMap }, roughT: { value: EM.roughnessMap }, cloudT: { value: ECL.map } },
+  vertexShader: 'varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; void main(){ vUv = uv; vec4 wp = modelMatrix*vec4(position,1.); vWP = wp.xyz; vWN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*wp; }',
+  transparent: true,
+  fragmentShader: `
+uniform vec3 sunDir; uniform float op; uniform float t; uniform sampler2D dayT, nightT, roughT, cloudT;
+varying vec2 vUv; varying vec3 vWN; varying vec3 vWP;
 void main(){
-  vec3 p = normalize(vP);
-  float h = fbm(p * 1.9 + vec3(4.2, 1.3, 7.7));
-  float land = smoothstep(.505, .52, h);
-  float lat = abs(p.y);
-  vec3 ocean = mix(vec3(.01, .035, .1), vec3(.03, .11, .22), smoothstep(.3, .5, h));
-  float d = fbm(p * 7. + 3.);
-  vec3 ground = mix(vec3(.07, .15, .06), vec3(.34, .28, .16), smoothstep(.45, .65, d + (h - .5) * 1.5));
-  ground = mix(ground, vec3(.5, .43, .32), smoothstep(.6, .76, h));
-  vec3 col = mix(ocean, ground, land);
-  float ice = smoothstep(.8, .88, lat + (fbm(p * 5.) - .5) * .12);
-  col = mix(col, vec3(.86, .9, .94), ice);
-  float cl = smoothstep(.53, .8, fbm(p * 3.1 + vec3(t * .004, 0., 0.)));
-  vec3 N = normalize(vWN);
-  float ndl = dot(N, normalize(sunDir));
-  float day = smoothstep(-.12, .2, ndl);
-  vec3 dayC = mix(col, vec3(.95), cl * .85) * (.06 + 1.05 * max(ndl, 0.));
-  float cityN = n3(p * 150.) * n3(p * 41. + 2.);
-  float city = land * (1. - ice) * smoothstep(.26, .52, cityN) * smoothstep(.42, .62, fbm(p * 9. + 11.));
-  vec3 nightC = vec3(1., .68, .32) * city * 1.5 * (1. - cl * .75) + ocean * .06;
-  vec3 c = mix(nightC, dayC, day);
-  vec3 V = normalize(cameraPosition - vWP);
+  vec3 col = texture2D(dayT, vUv).rgb;
+  float ocean = 1. - texture2D(roughT, vUv).g;
+  float cl = smoothstep(.02, .55, pow(texture2D(cloudT, vUv + vec2(t * .0006, 0.)).r, .6));
+  vec3 N = normalize(vWN), L = normalize(sunDir), V = normalize(cameraPosition - vWP);
+  float ndl = dot(N, L);
+  float day = smoothstep(-.1, .22, ndl);
+  vec3 dayC = mix(col * 1.6 + vec3(.012, .03, .07), vec3(.95), cl * .9) * (.035 + 1.1 * max(ndl, 0.));
+  dayC += vec3(.05, .11, .26) * pow(max(ndl, 0.), .7) * (1. - cl * .6);
+  vec3 Hh = normalize(L + V);
+  float glint = pow(max(dot(N, Hh), 0.), 260.) * ocean * (1. - cl) * smoothstep(0., .15, ndl);
+  vec3 night = texture2D(nightT, vUv).rgb;
+  vec3 nightC = night * vec3(1.6, 1.25, .9) * 1.9 * (1. - cl * .8) + col * .012;
+  vec3 c = mix(nightC, dayC, day) + vec3(1., .93, .8) * glint * .55;
   float fr = pow(1. - max(dot(N, V), 0.), 2.6);
   c += vec3(.28, .52, 1.) * fr * (.1 + .85 * smoothstep(-.25, .5, ndl));
   gl_FragColor = vec4(c, op);
 }`
 });
-const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 96), earthMat); earthTilt.add(earth);
+const earth = new THREE.Mesh(node(GLB.earth, 'Earth').geometry, earthMat); earthTilt.add(earth);
 const atmoMat = new THREE.ShaderMaterial({
   uniforms: { sunDir: earthMat.uniforms.sunDir, op: { value: 0 } }, vertexShader: VERT, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   fragmentShader: 'uniform vec3 sunDir; uniform float op; varying vec3 vP; varying vec3 vWN; varying vec3 vWP; void main(){ vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP); float i = pow(clamp(.72 + dot(N, V), 0., 1.), 3.); float lit = .18 + smoothstep(-.4, .5, dot(-N, normalize(sunDir))); gl_FragColor = vec4(vec3(.3, .56, 1.) * i * lit * op * 1.6, 1.); }'
@@ -1329,7 +1305,7 @@ B(() => {                                                        // 2  devtools
   cOut(1, '<b class=n>999999</b>', t);
   t = cIn(2, 'render()', t + .3);
   at(t, () => { ME.el.classList.add('flash'); AU.pop(5); });
-  twf(.9, t + .05, E.o, e => { ME.s = lerp(24850, 999999, e); ME.sc.textContent = fmt(ME.s); });
+  twf(.9, t + .05, E.o, e => { ME.s = lerp(24850, 999999, e); ME.sc.innerHTML = scoreHTML(ME.s); });
   at(t + 1.0, () => { boardDraw(TL.instant); AU.whoosh(.6, 500, 2200, .07); });
   at(t + 2.2, () => ME.el.classList.remove('flash'));
   edit(T.ttl, '점수를 999,999로 바꿨다.', t + 1.5);
