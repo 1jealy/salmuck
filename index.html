@@ -158,6 +158,8 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
   setTimeout(function () { if (document.body.classList.contains('boot')) document.getElementById('err').hidden = false; }, 12000);
 })();
 </script>
+<!-- optional per-host model locations, e.g. {"earth": "https://…/earth.glb"}; models/<name>.glb otherwise -->
+<script type="application/json" id="model-urls">{}</script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
 </script>
@@ -171,7 +173,8 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* 3D models (models/*.glb, authored by tools/build-models.mjs) start loading right away */
 const GLB_NAMES = ['monolith', 'battery', 'chamber', 'parts', 'earth'];
-const GLB_P = Promise.all(GLB_NAMES.map(n => new GLTFLoader().loadAsync(`models/${n}.glb`)));
+const GLB_AT = JSON.parse(document.getElementById('model-urls').textContent || '{}');
+const GLB_P = Promise.all(GLB_NAMES.map(n => new GLTFLoader().loadAsync(GLB_AT[n] || `models/${n}.glb`)));
 
 /* ============================================================ utilities */
 const $ = s => document.querySelector(s);
