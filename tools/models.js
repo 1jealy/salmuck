@@ -28,7 +28,7 @@ const merge = gs => mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g).
 /* ---------------------------------------------------------------- AA battery (50.5 mm x 14.5 mm) */
 function battery() {
   const root = new THREE.Group(); root.name = 'Battery';
-  const SEG = 72, R = .0725, Y0 = -.2525, Y1 = .2445;
+  const SEG = 96, R = .0725, Y0 = -.2525, Y1 = .2445;
   const lathe = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), SEG);
   /* shrink wrap: straight body, rolled over both shoulders */
   const wrapPts = [[.064, Y0 + .007], [.069, Y0 + .0045], [.0718, Y0 + .0075], [R, Y0 + .012], [R, Y1 - .011], [.0718, Y1 - .006], [.069, Y1 - .0025], [.063, Y1]];
@@ -37,21 +37,49 @@ function battery() {
     const P = wrap.attributes.position, U = wrap.attributes.uv;
     for (let i = 0; i < P.count; i++) U.setY(i, (P.getY(i) - Y0) / (Y1 - Y0));
   }
-  const label = canvasTex(1024, 512, (g, w, h) => {
-    /* u runs around the can, v runs bottom (0) to top (1); canvas y = 0 is v = 0 because flipY is off */
-    g.fillStyle = '#e6e8ec'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#1d2026'; g.fillRect(0, h * .74, w, h * .26);
-    g.fillStyle = '#c6cad1'; g.fillRect(0, h * .735, w, 3);
+  /* label: midnight-blue print with a brushed-silver band at the + end, text running along the can like a real cell.
+     u runs around the can, v runs bottom (0) to top (1); canvas y = 0 is v = 0 because flipY is off */
+  const LW = 1880, LH = 2048, BAND = .7;   // aspect of circumference : height, so print is not stretched
+  const label = canvasTex(LW, LH, (g, w, h) => {
+    const by = h * BAND;
+    /* body: deep blue with a faint vertical print gradient */
+    let gr = g.createLinearGradient(0, 0, 0, by); gr.addColorStop(0, '#0d1830'); gr.addColorStop(1, '#16274a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, by);
+    /* band: brushed silver, streaks running around the can */
+    gr = g.createLinearGradient(0, by, 0, h); gr.addColorStop(0, '#b9bfc8'); gr.addColorStop(.5, '#dfe3e8'); gr.addColorStop(1, '#c4c9d1');
+    g.fillStyle = gr; g.fillRect(0, by, w, h - by);
+    for (let i = 0; i < 1400; i++) { const y = by + Math.random() * (h - by); g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '90,96,108'},${(.04 + Math.random() * .08).toFixed(3)})`; g.fillRect(0, y, w, 1); }
+    /* pinstripes at the join */
+    g.fillStyle = '#d8b56a'; g.fillRect(0, by - 7, w, 5); g.fillStyle = '#0d1830'; g.fillRect(0, by - 2, w, 3);
+    g.fillStyle = 'rgba(216,181,106,.8)'; g.fillRect(0, by * .07, w, 3);
+    /* text, upright in v (flip so canvas text reads bottom to top on the can) */
     g.save(); g.scale(1, -1); g.translate(0, -h);
-    g.fillStyle = '#1d2026'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [u, t, f] of [[.16, '1.5V', '700 64px "Noto Sans KR", sans-serif'], [.5, 'AA', '600 70px "Noto Sans KR", sans-serif'], [.84, 'LR6', '600 46px "IBM Plex Mono", monospace']]) {
-      g.save(); g.translate(u * w, h * .55); g.rotate(-PI / 2); g.font = f; g.fillText(t, 0, 0); g.restore();
+    const Y = v => (1 - v) * h;
+    const along = (u, v, txt, font, col, align = 'center', ls = 0) => { g.save(); g.translate(u * w, Y(v)); g.rotate(-PI / 2); g.font = font; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = ls + 'px'; g.fillText(txt, 0, 0); g.restore(); };
+    for (const u0 of [.25, .75]) {
+      along(u0, .37, 'ALKALINE', '700 150px "IBM Plex Mono", monospace', '#f2f4f8', 'center', 18);
+      along(u0 + .07, .37, 'LONG LASTING POWER', '600 40px "IBM Plex Mono", monospace', '#9fb2d4', 'center', 10);
+      along(u0 - .075, .37, 'AA · LR6', '600 54px "IBM Plex Mono", monospace', '#d8b56a', 'center', 6);
+      along(u0, .85, '1.5V', '700 110px "Noto Sans KR", sans-serif', '#1a2440', 'center', 2);
+      /* + mark pointing at the nub */
+      g.save(); g.translate(u0 * w, Y(.955)); g.fillStyle = '#1a2440'; g.fillRect(-26, -7, 52, 14); g.fillRect(-7, -26, 14, 52); g.restore();
     }
-    g.fillStyle = '#e6e8ec'; g.font = '700 70px "Noto Sans KR", sans-serif';
-    for (const u of [.16, .5, .84]) { g.save(); g.translate(u * w, h * .13); g.fillText('+', 0, 0); g.restore(); }
+    /* fine print and a barcode-ish block on the back faces */
+    for (const u0 of [0, .5]) {
+      along(u0 + .018, .36, 'DO NOT RECHARGE · INSERT CORRECTLY · KEEP AWAY FROM FIRE', '500 24px "IBM Plex Mono", monospace', '#7f90b0', 'center', 2);
+      along(u0 - .018, .36, 'IEC LR6  ·  1.5 V  ·  Zn/MnO2  ·  0% Hg', '500 24px "IBM Plex Mono", monospace', '#7f90b0', 'center', 2);
+    }
     g.restore();
+    /* barcode, in canvas space (bars run around the can) */
+    g.fillStyle = '#e8ebf0'; g.fillRect(w * .44, h * .1, w * .12, h * .18);
+    let x = w * .45; g.fillStyle = '#10182c'; while (x < w * .55) { const bw = 2 + Math.floor(Math.random() * 6); if (Math.random() < .6) g.fillRect(x, h * .12, bw, h * .14); x += bw + 2; }
   });
-  root.add(mesh('Wrap', wrap, Object.assign(new THREE.MeshStandardMaterial({ map: label, roughness: .32, metalness: .15 }), { name: 'Label' })));
+  label.anisotropy = 8;
+  /* metallic band, matte print: one map, roughness in G and metalness in B (glTF layout) */
+  const mr = canvasTex(64, 256, (g, w, h) => { g.fillStyle = 'rgb(0,110,40)'; g.fillRect(0, 0, w, h * BAND); g.fillStyle = 'rgb(0,70,235)'; g.fillRect(0, h * BAND, w, h - h * BAND); }, false);
+  root.add(mesh('Wrap', wrap, Object.assign(new THREE.MeshPhysicalMaterial({ map: label, roughnessMap: mr, metalnessMap: mr, roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: .12 }), { name: 'Label' })));
+  /* insulating washer between the can bottom and the wrap */
+  root.add(mesh('Washer', lathe([[.0585, Y0 + .0012], [.0628, Y0 + .0012], [.0664, Y0 + .0042], [.0669, Y0 + .0082]]), Object.assign(new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: .55 }), { name: 'Washer' })));
   const nickel = Object.assign(new THREE.MeshStandardMaterial({ color: 0xd3d6db, roughness: .2, metalness: 1 }), { name: 'Nickel' });
   /* positive end: shoulder cap and the terminal nub */
   root.add(mesh('TopCap', lathe([[0, Y1 - .004], [.062, Y1 - .004], [.064, Y1 - .002], [.064, Y1 + .001], [.031, Y1 + .002], [.0295, Y1 + .004]]), nickel));

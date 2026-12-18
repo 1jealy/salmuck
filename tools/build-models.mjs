@@ -1,7 +1,7 @@
 /* Rebuilds models/*.glb from tools/models.js.
    Needs Node 18+ and Playwright with Chromium.
      node tools/build-models.mjs
-   Set THREE_DIR to a local three@0.170.0 package to skip the CDN. */
+   Set THREE_DIR to a local three@0.170.0 package to skip the CDN; ONLY=battery,parts writes just those. */
 import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
@@ -48,7 +48,9 @@ await page.goto('http://build.local/');
 await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
 const out = await page.evaluate(() => window.build());
 fs.mkdirSync(path.join(root, 'models'), { recursive: true });
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 for (const [n, b64] of Object.entries(out)) {
+  if (only && !only.includes(n)) continue;
   const buf = Buffer.from(b64, 'base64'); fs.writeFileSync(path.join(root, 'models', n + '.glb'), buf);
   console.log(`models/${n}.glb  ${(buf.length / 1024).toFixed(0)} KB`);
 }
