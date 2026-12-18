@@ -831,6 +831,25 @@ void main(){
 }`
 });
 const cmpP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), cmpM); cmpP.position.set(0, 5, LZ.wall + .5); room.add(cmpP);
+const KEYROWS = [
+  ['내 브라우저', '코드 · 변수 · 보내는 값', '바꿀 수 있음', '#cfd7e6'],
+  ['서버 규칙', 'request.time · 경과 시간 · 점수 공식', '못 바꿈', '#ff5a4e'],
+  ['관리자 키', '이 키로 만든 서명이 있으면 규칙을 건너뜀', '모름', '#ffb454'],
+  ['키 알아내기', '서명에서 키를 거꾸로 계산하는 방법은 알려져 있지 않음', '추측뿐', '#ffb454']];
+const keyTex = rawTex(canvasTex(CMP.W, CMP.H, g => {
+  g.clearRect(0, 0, CMP.W, CMP.H);
+  g.fillStyle = '#8f9ab0'; g.font = '500 36px "Noto Sans KR", sans-serif'; g.fillText('규칙을 건너뛰는 길은 하나', 96, 70);
+  KEYROWS.forEach(([name, what, st, col], k) => {
+    const y = CMP.rows[k];
+    g.strokeStyle = '#262d3d'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, y - 62); g.lineTo(1504, y - 62); g.stroke();
+    g.fillStyle = col; g.fillRect(96, y - 40, 7, 56);
+    g.fillStyle = '#eef3ff'; g.font = '700 42px "Noto Sans KR", sans-serif'; g.fillText(name, 130, y + 2);
+    g.fillStyle = '#9aa6bb'; g.font = '400 30px "Noto Sans KR", sans-serif'; g.fillText(what, 440, y + 2);
+    g.fillStyle = col; g.font = '700 38px "Noto Sans KR", sans-serif'; g.textAlign = 'right'; g.fillText(st, 1504, y + 2); g.textAlign = 'left';
+  });
+}));
+const keyM = cmpM.clone(); keyM.uniforms.map.value = keyTex;
+const keyP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), keyM); keyP.position.set(0, 5, LZ.wall + .52); room.add(keyP);
 function cmpWorld(cx, cy) { cmpP.updateMatrixWorld(); return cmpP.localToWorld(new THREE.Vector3((cx / CMP.W - .5) * CMP.w, (.5 - cy / CMP.H) * CMP.h, .01)); }
 
 /* ---------------- the school deck tears in two: each half is a copy of the deck page, clipped along one ragged line */
@@ -931,7 +950,7 @@ function layersUpd() {
   if (S.kOn && Math.abs(S.kz - lastKz) < 4 && lastKz > .02 && S.kz <= .02) { FX.web = clock; webGlass.material.uniforms.ripP.value.set(S.kx + 8, S.ky - .5); }
   lastKz = S.kz;
   const dw = clock - FX.web; webGlass.material.uniforms.ripT.value = dw < 3.5 ? dw : -1;
-  shield.visible = S.void > .003; t403.visible = S.s403 > .003; cmpP.visible = S.rcpt > .001;
+  shield.visible = S.void > .003; t403.visible = S.s403 > .003; cmpP.visible = S.rcpt > .001; keyP.visible = S.keyp > .001;
   if (shield.visible) {
     const u = shieldM.uniforms, hd = clock - FX.wall;
     u.op.value = S.void; u.t.value = clock; u.deny.value = S.deny; u.hitT.value = hd < 12 ? hd : -1;
@@ -939,6 +958,7 @@ function layersUpd() {
   }
   t403M.uniforms.op.value = S.s403; t403M.uniforms.t.value = clock;
   cmpM.uniforms.op.value = clamp(S.rcpt * 4); cmpM.uniforms.reveal.value = S.rcpt * 1.03;
+  keyM.uniforms.op.value = clamp(S.keyp * 4); keyM.uniforms.reveal.value = S.keyp * 1.03;
 }
 
 /* ---------------- key bits: 16 x 16 tiles, dark = 0, lit = 1 */
@@ -1452,7 +1472,7 @@ const S0 = () => ({
   ...pose('pfull'), drift: 0, shk: 0, sshk: 0, pose: 'pfull',
   ...rgb('#05070c'), floor: 0, hum: 0, drone: 0, sizzle: 0,
   wmax: 0, dev: 0, void: 0, deny: 0, flk: 0, s403: 0, tear: 0, tearOn: 0, dk: 0,
-  kOn: 0, kx: 0, ky: 0, kz: 0, krx: 0, kry: 0, krz: 0, ks: 1, rcpt: 0,
+  kOn: 0, kx: 0, ky: 0, kz: 0, krx: 0, kry: 0, krz: 0, ks: 1, rcpt: 0, keyp: 0,
   tiles: 0, tIn: 0, gx: 8.2, gy: 5.4, gz: 4.2, gr: -.12, gs: 1, cntOn: 0, rate: 3, tRand: 0, tOut: 0,
   box: 0, pist: 0, heat: 0, dup: 0, dupOn: 0, dupOut: 0, bat: 0, batY: 0, spark: 0, arc: 0, lift: 0, slA: 1,
   Z: -1, fx: 0, fy: 0, fz: 0, cos: 0, earthSpin: 0, sunAng: 0, sunFlash: 0, pulse: 0, gridOn: 0,
@@ -1645,18 +1665,37 @@ B(() => {                                                        // 7  the four 
   CMP.rows.forEach(y => at(1.3 + 2.8 * (y + 10) / CMP.H, () => { AU.tick(); AU.deny(); }));
   say('서버가 네 가지를 다시 확인해요', A.rcpt, 4.4);
 });
-B(() => {                                                        // 8  what is left: try every key
+B(() => {                                                        // 8  the only way round the rules is the admin key
+  edit(CAP.tb, '', 0, { hold: .05 });
+  tw(S, { rcpt: 0 }, .6, .1, E.lin);
+  at(.8, () => AU.print(2.6));
+  tw(S, { keyp: 1 }, 2.6, .8, E.lin);
+  CMP.rows.forEach((y, k) => at(.8 + 2.6 * (y + 10) / CMP.H, () => { AU.tick(); if (k) AU.sel(); }));
+  say('규칙을 건너뛸 수 있는 건 관리자 키뿐', A.rcpt, 3.7);
+});
+B(() => {                                                        // 9  the key itself: 256 coin flips nobody has seen
   edit(CAP.tb, '', 0, { hold: .05 });
   camTo('tiles', 2.4, 0);
-  tw(S, { rcpt: 0 }, .5, .2, E.lin);
-  at(.25, () => { Object.assign(S, { tiles: 1, tIn: 0, tOut: 0, gx: -2.4, gy: 5.3, gz: -19.4, gr: .5, gs: .78 }); CNT = 0; tileB.fill(0); tileA.fill(0); });
+  tw(S, { keyp: 0 }, .5, .2, E.lin);
+  at(.25, () => { Object.assign(S, { tiles: 1, tIn: 0, tOut: 0, tRand: 0, gx: -2.4, gy: 5.3, gz: -19.4, gr: .5, gs: .78 }); CNT = 0; tileB.fill(0); tileA.fill(0); });
   tw(S, { tIn: 1.2 }, 1.2, .8, E.lin);
   for (let k = 0; k < 9; k++) at(.85 + k * .12, () => AU.tick());
-  at(2.1, () => { Object.assign(S, { cntOn: 1, rate: 3, flk: 1 }); });
-  tw(S, { rate: 3e6 }, 8, 2.1, E.i);
-  say('남은 방법은 키를 전부 넣어보기', A.tiles, 2.3);
+  tw(S, { tRand: .45 }, .6, 2.0);
+  say('키는 0과 1이 256개', A.tiles, 2.3);
 });
-B(() => {                                                        // 9  back out: only the equations stay, floating in the dark
+B(() => {                                                        // 10  so: count through them
+  edit(CAP.tb, '', 0, { hold: .05 });
+  at(.1, () => { Object.assign(S, { tRand: 0, cntOn: 1, rate: 3, flk: 1 }); CNT = 0; });
+  tw(S, { rate: 3e4 }, 5, .1, E.i);
+  say('맞을 때까지 하나씩 넣어보기', A.tiles, .5);
+});
+B(() => {                                                        // 11  faster machines shorten the wait, never the count
+  edit(CAP.tb, '', 0, { hold: .05 });
+  at(.1, () => AU.whoosh(1.6, 300, 3000, .09));
+  tw(S, { rate: 3e9 }, 4, .1, E.i);
+  say('컴퓨터를 늘려도 넣을 횟수는 2^(256)번 그대로', A.tiles, .5);
+});
+B(() => {                                                        // 12  back out: only the equations stay, floating in the dark
   edit(CAP.tb, '', 0, { hold: .1 });
   camTo('eq', 2.8, .2);
   tw(S, { drift: .45, hum: .3 }, 2, .2);
@@ -1665,49 +1704,66 @@ B(() => {                                                        // 9  back out:
   tw(S, { gx: 5.1, gy: 4.6, gz: 4.9, gr: -.3, gs: .92 }, 2.8, .2, E.io);
   at(.4, () => { vis(webEl, false); Object.assign(S, { wmax: 0, dev: 0 }); });
   tw(S, { void: 0, floor: .13, deny: 0 }, 1.7, 1.1);
-  const t = edit(T.ttl, '*n*비트면 경우의 수는 2^(*n*)', 2.6);
-  edit(T.eq, '*W* = 2^(*n*)', t - .1);
+  let t = edit(T.ttl, '*n*비트 키의 경우의 수', 2.6);
+  t = edit(T.eq, '*W* = 2^(*n*)', t - .1);
+  edit(T.eqs, '256비트면 2^(256) ≈ 1.16 × 10^(77)가지', t - .2);
 });
-B(() => {                                                        // 10
+B(() => {                                                        // 13
   tw(S, { tRand: 0 }, 1.6, .4);
   let t = edit(T.ttl, '경우의 수가 곧 엔트로피', .2);
   t = edit(T.eq, '*S* = *k*_(B) ln *W*', t - .1);
-  edit(T.eqs, '*k*_(B) = 1.380649 × 10^(−23) J/K', t - .2);
+  edit(T.eqs, '볼츠만, *k*_(B) = 1.380649 × 10^(−23) J/K', t - .2);
 });
-B(() => {                                                        // 11
+B(() => {                                                        // 14
   tw(S, { tOut: 1 }, 1.3, .1, E.io);
   at(1.2, () => { S.box = .001; boxInit(); AU.pop(3); });
   tw(S, { box: 1 }, .6, 1.2, E.lin);
   at(1.5, () => { S.tiles = 0; });
-  const t = edit(T.ttl, '비트 하나 = 칸 두 개짜리 상자', .3);
-  edit(T.eqs, '', t - .6, { hold: .05 });
-  edit(T.eq, '*W* = 2', t - .1);
+  let t = edit(T.ttl, '비트 하나 = 칸 두 개짜리 상자', .3);
+  t = edit(T.eq, '*W* = 2', t - .1);
+  edit(T.eqs, '분자가 왼쪽이면 0, 오른쪽이면 1 → *S* = *k*_(B) ln 2', t - .2);
 });
-B(() => {                                                        // 12
+B(() => {                                                        // 15
   at(.25, () => AU.piston(1.2));
   tw(S, { pist: 1 }, 1.2, .25, E.io);
-  const t = edit(T.ttl, '틀린 키는 지워야 하는데', .3);
-  edit(T.eq, '*W* = 2 → 1', t - .1);
+  let t = edit(T.ttl, '지우기 = 어느 쪽이든 0으로 몰기', .3);
+  t = edit(T.eq, '*W* = 2 → 1', t - .1);
+  edit(T.eqs, '상자의 엔트로피 Δ*S* = −*k*_(B) ln 2', t - .2);
 });
-B(() => {                                                        // 13
+B(() => {                                                        // 16  the second law will not allow that on its own
+  at(.2, () => AU.thud(.12));
+  tw(S, rgb('#0d0b12'), 1.2, .2);
+  let t = edit(T.ttl, '그런데 엔트로피는 혼자 줄어들 수 없어요', .3);
+  t = edit(T.eq, 'Δ*S*_(전체) ≥ 0', t - .1);
+  edit(T.eqs, '열역학 제2법칙', t - .2);
+});
+B(() => {                                                        // 17
   at(.2, () => AU.piston(2.1));
   tw(S, { pist: 2 }, 2.1, .2, E.io);
   at(.9, () => { AU.heat(2.8); heatBurst(1); });
   at(1.6, () => heatBurst(.8)); at(2.3, () => heatBurst(.6));
   tw(S, { heat: 1 }, 1.2, .6); tw(S, { heat: .2 }, 2.4, 2.5);
   tw(S, rgb('#1e0e07'), 1.2, .7); tw(S, rgb('#05070c'), 3, 2.7);
-  let t = edit(T.ttl, '지우는 순간 열이 나요', .3);
-  t = edit(T.eq, '*E* = *k*_(B)*T* ln 2', t - .1);
+  let t = edit(T.ttl, '줄어든 만큼 열로 내보내요', .3);
+  t = edit(T.eq, '*Q* ≥ *T*Δ*S* = *k*_(B)*T* ln 2', t - .1);
   edit(T.eqs, '란다우어 원리, 1961', t - .2);
 });
-B(() => {                                                        // 14
-  tw(S, { pist: 1 }, .5, .3, E.io); tw(S, { pist: 2 }, .9, 1.0, E.io);
-  at(1.4, () => { heatBurst(.32); AU.heatS(); });
+B(() => {                                                        // 18
   let t = edit(T.ttl, '상온에선 아주 작은 값', .2);
-  t = edit(T.eq, '*E* ≈ 2.87 × 10^(−21) J', t - .1);
-  edit(T.eqs, '*T* = 300 K', t - .2);
+  t = edit(T.eq, '*k*_(B)*T* ln 2 ≈ 2.87 × 10^(−21) J', t - .1);
+  edit(T.eqs, '*T* = 300 K, 비트 하나 지울 때마다', t - .2);
 });
-B(() => {                                                        // 15
+B(() => {                                                        // 19  one erase per key tried
+  for (let k = 0; k < 3; k++) {
+    const t0 = .3 + k * 1.05;
+    tw(S, { pist: 1 }, .35, t0, E.io); tw(S, { pist: 2 }, .5, t0 + .4, E.io);
+    at(t0 + .75, () => { heatBurst(.4); AU.heatS(); });
+  }
+  let t = edit(T.ttl, '키 하나 넣어볼 때마다 한 번씩', .2);
+  t = edit(T.eq, '시도 1번 ≥ *k*_(B)*T* ln 2', t - .1);
+  edit(T.eqs, '메모리를 다시 쓰려면 이전 결과를 지워야 함', t - .2);
+});
+B(() => {                                                        // 20
   tw(S, { box: 0 }, .45, .2, E.i);
   at(.65, () => { S.dupOn = 1; S.dup = 0; S.dupOut = 0; dupLastG = 0; });
   tw(S, { dup: 13 }, 4.4, .65, E.i2);
@@ -1717,7 +1773,7 @@ B(() => {                                                        // 15
   edit(T.eqs, '', t - .3, { hold: .05 });
   say('근데 이걸 2^(*n*)번', A.dup, 1.2);
 });
-B(() => {                                                        // 16  64 bits
+B(() => {                                                        // 21  64 bits
   tw(S, { dupOut: 1 }, .7, 0, E.i);
   edit(CAP.tb, '', 0, { hold: .05 });
   at(.75, () => { S.dupOn = 0; });
@@ -1736,7 +1792,7 @@ B(() => {                                                        // 16  64 bits
   at(t - .9, () => { S.spark = 1; AU.spark(); });
   tw(S, { spark: 0 }, .7, t - .8, E.o);
 });
-B(() => {                                                        // 17  128 bits
+B(() => {                                                        // 22  128 bits
   tw(S, { arc: 0 }, .4, 0);
   zoom(PATH.toEarth, 6.8, 0, E.io);
   swoop(6.8, 0, 1, 0);
@@ -1747,7 +1803,7 @@ B(() => {                                                        // 17  128 bits
   t = edit(COS.e, '9.77 × 10^(17) J', t - .15);
   edit(COS.c, '인류가 반나절 쓰는 양', t - .15);
 });
-B(() => {                                                        // 18  ~137 bits
+B(() => {                                                        // 23  ~137 bits
   tw(S, { sunAng: TAU, earthSpin: PI + 8 * TAU }, 4.8, .2, E.io);
   swoop(4.8, .2, .22, 0);
   at(.2, () => AU.whoosh(3.5, 200, 900, .05));
@@ -1755,7 +1811,7 @@ B(() => {                                                        // 18  ~137 bit
   t = edit(COS.e, '6.0 × 10^(20) J', t - .15);
   edit(COS.c, '지구 전체가 1년 쓰는 양', t - .15);
 });
-B(() => {                                                        // 19  ~157 bits
+B(() => {                                                        // 24  ~157 bits
   zoom(PATH.toSun, 7.0, 0, E.io);
   swoop(7.0, 0, 1, 0);
   at(.1, () => AU.swell(6.6));
@@ -1767,7 +1823,7 @@ B(() => {                                                        // 19  ~157 bit
   t = edit(COS.e, '3.83 × 10^(26) J', t - .15);
   edit(COS.c, '태양이 1초 동안 내는 양', t - .15);
 });
-B(() => {                                                        // 20  ~225 bits
+B(() => {                                                        // 25  ~225 bits
   at(.4, () => AU.boom());
   tw(S, { sunFlash: 1, flash: .85 }, .35, .4, E.o);
   tw(S, { sunFlash: 0, flash: 0 }, 2.3, .78, E.o);
@@ -1775,7 +1831,7 @@ B(() => {                                                        // 20  ~225 bit
   t = edit(COS.e, '1.79 × 10^(47) J', t - .15);
   edit(COS.c, '태양 질량 전부, *E* = *mc*^(2)', t - .15);
 });
-B(() => {                                                        // 21  256 bits
+B(() => {                                                        // 26  256 bits
   at(0, () => { S.gridOn = 1; });
   zoom(PATH.toGrid, 9.2, 0, E.io);
   swoop(9.2, 0, .8, .55);
@@ -1785,10 +1841,10 @@ B(() => {                                                        // 21  256 bits
   t = edit(COS.e, '3.32 × 10^(56) J', t - .15);
   edit(COS.c, '태양 18억 6천만 개', t - .15);
 });
-B(() => {                                                        // 22
+B(() => {                                                        // 27
   edit(COS.c, '그래서 256비트는 못 뚫어요', .2);
 });
-B(() => {                                                        // 23  back down; the torn deck finds itself again and fills the screen
+B(() => {                                                        // 28  back down; the torn deck finds itself again and fills the screen
   edit(COS.c, '', 0, { hold: .05 }); edit(COS.e, '', .12, { hold: .05 }); edit(COS.b, '', .24, { hold: .05 });
   zoom(PATH.home, 8.0, .9, E.io);
   swoop(8.0, .9, .7, 0);
@@ -1806,7 +1862,7 @@ B(() => {                                                        // 23  back dow
   camTo('pfull', 1.5, 10.15, E.io);
   edit(T.pend, '점수는 직접 따는 걸로', 11.8);
 });
-B(() => {                                                        // 24  thanks
+B(() => {                                                        // 29  thanks
   pptGo(3, .3, .7);
 });
 
@@ -1814,7 +1870,7 @@ function resetWorldForEnd() {
   S.slA = 1;
   layout('content'); T.ttl.set(''); T.eq.set(''); T.eqs.set(''); T.sub.set(''); T.pend.set('');
   vis(webEl, false); boardReset(); conReset(); clearHeat();
-  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, s403: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, flk: 0, cntOn: 0 });
+  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, keyp: 0, s403: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, flk: 0, cntOn: 0 });
   stampCard(false);
   pptShow(2); tearMake(); Object.assign(S, { tear: 1, tearOn: 1 });
 }
@@ -1945,10 +2001,10 @@ async function fontsReady() {
   try {
     await Promise.race([Promise.all(['500 40px "IBM Plex Mono"', '400 40px "IBM Plex Mono"', '700 40px "Noto Sans KR"', '500 40px "Noto Sans KR"', '400 40px "STIX Two Text"'].map(f => document.fonts.load(f, '받은 서명계산한서버 403 Forbidden 0123456789abcdef'))), new Promise(r => setTimeout(r, 4000))]);
   } catch (e) {}
-  [cardTex, cmpTex, t403Tex, ...BOX.labs].forEach(redraw);
+  [cardTex, cmpTex, keyTex, t403Tex, ...BOX.labs].forEach(redraw);
 }
 fontsReady();
-document.fonts.addEventListener?.('loadingdone', () => [cardTex, cmpTex, t403Tex, ...BOX.labs].forEach(redraw));
+document.fonts.addEventListener?.('loadingdone', () => [cardTex, cmpTex, keyTex, t403Tex, ...BOX.labs].forEach(redraw));
 resize();
 const m0 = /^#s(\d+)$/.exec(location.hash);
 const startAt = d => {
