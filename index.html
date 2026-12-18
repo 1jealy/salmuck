@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>암호학적 무결성의 물리적 한계</title>
-<meta name="claude:search" content="지루한 흰색 발표 슬라이드 한 장에서 시작해 웹게임 점수 조작, HMAC 서명, 무차별 대입, 볼츠만 엔트로피와 란다우어 원리를 거쳐 256비트 키를 깨는 데 드는 최소 에너지까지 한 비트씩 넘겨 보는 인터랙티브 3D 웹 프레젠테이션. 클릭, 스페이스, 화살표 키로 넘긴다. 슬라이드 글자가 직접 고쳐지고, 명예의 전당 사이트가 화면을 채웠다가 저장하는 순간 유리판이 되어 코드 층을 지나 HMAC 장벽에 막히며, 건전지에서 지구, 태양, 태양 18억 6천만 개까지 커졌다가 다시 흰 슬라이드로 돌아온다.">
+<meta name="claude:search" content="화면을 꽉 채운 촌스러운 파란 학교 PPT 세 장에서 시작해, 슬라이드가 찢어지며 어두운 3D 공간으로 빠지는 인터랙티브 웹 프레젠테이션. 과학 특공대 명예의 전당 점수를 999,999로 바꾸고, 서버의 HMAC 서명 검증에서 403으로 막힌 뒤, 볼츠만 엔트로피와 란다우어 원리로 256비트 키를 깨는 데 드는 최소 에너지를 건전지, 지구, 태양, 태양 18억 6천만 개까지 키워 본다. 클릭, 스페이스, 화살표 키로 넘긴다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--sel:#2f6fde}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#dcdcdc}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070c}
 body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#151515;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:default;-webkit-font-smoothing:antialiased}
 #css{position:fixed;inset:0;z-index:1}
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:2}
 #hud{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 
 .slide{position:absolute;width:1920px;height:1080px;background:#fff;overflow:hidden;box-shadow:0 2px 9px rgba(0,0,0,.16);color:#1a1a1a}
-.boot .slide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,.5))}
+.boot .slide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,.5));box-shadow:none}
+.slide.ghost{background:transparent;box-shadow:none;color:#eef1f6}
+.ghost .sub{color:#9aa3b2}.ghost .eqs{color:#9aa6b8}.ghost .pg{display:none}
 .tx{white-space:pre-wrap}
 .slide .ttl{position:absolute;display:flex;line-height:1.25}
 .L-title .ttl{left:150px;right:150px;top:320px;height:240px;font-size:80px;justify-content:center;align-items:flex-end;text-align:center}
@@ -93,27 +95,57 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
 #cur .no{display:none;left:-12px;top:-12px}
 #cur.no .ar{display:none}
 #cur.no .no{display:block}
-#mq{position:absolute;left:0;top:0;border:1px solid rgba(47,111,222,.95);background:rgba(47,111,222,.1);display:none}
-#mq.deny{border-color:rgba(200,55,45,.9);background:rgba(200,55,45,.08)}
 .let{position:absolute;left:0;top:0;font:500 22px "IBM Plex Mono",monospace;color:#ff6b5f;will-change:transform,opacity;white-space:pre}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 #err{position:fixed;left:0;right:0;bottom:4vh;text-align:center;color:#6d6d6d;font-size:14px;margin:0;z-index:4}
+
+/* the school deck: deliberately the worst kind of blue template */
+.ppt{position:absolute;inset:0;isolation:isolate;overflow:hidden;font-family:"Noto Sans KR",sans-serif;color:#fff;text-align:left}
+.ppt .pp{position:absolute;inset:0;display:none;overflow:hidden}
+.ppt .pp.on{display:block}
+.ppt .p-title{background:radial-gradient(ellipse 60% 50% at 28% 22%,rgba(140,200,255,.6),transparent 70%),linear-gradient(180deg,#082a72 0%,#1450bb 52%,#3d8cf0 100%)}
+.ppt .p-body{background:linear-gradient(180deg,#1b5bcc 0%,#2b74e2 62%,#5c9ff8 100%)}
+.ppt .sw{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.ppt .wa{position:absolute;left:0;right:0;top:236px;text-align:center;font:400 136px/1.2 "Black Han Sans","Noto Sans KR",sans-serif;background:linear-gradient(180deg,#fffbd2 0%,#ffe24a 46%,#ff9800 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:4px #0b2260;filter:drop-shadow(9px 10px 0 rgba(0,12,48,.55))}
+.ppt .wa.thx{top:340px;font-size:190px}
+.ppt .st{position:absolute;left:0;right:0;top:620px;text-align:center;font:700 46px "Noto Sans KR",sans-serif;color:#fff;text-shadow:3px 3px 0 #06205c}
+.ppt .who{position:absolute;right:120px;bottom:118px;text-align:right;font:700 40px/1.45 "Noto Sans KR",sans-serif;color:#0a2a70}
+.ppt .lock{position:absolute;left:150px;top:96px;transform:rotate(-12deg);filter:drop-shadow(7px 9px 0 rgba(0,16,60,.45))}
+.ppt .bar{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(180deg,#05266c,#0d47b0);border-bottom:8px solid #ffd800;box-shadow:0 7px 0 #0a2a70}
+.ppt h1{position:absolute;left:74px;top:0;height:150px;margin:0;display:flex;align-items:center;font:400 72px/1 "Black Han Sans","Noto Sans KR",sans-serif;color:#fff;text-shadow:4px 4px 0 #00143f}
+.ppt .tb{position:absolute;left:84px;right:100px;top:192px;font:400 30px/1.46 "Noto Sans KR",sans-serif;color:#eef4ff;text-shadow:1px 1px 0 rgba(0,20,70,.55)}
+.ppt .tb h3{margin:8px 0 2px;font:700 33px/1.4 "Noto Sans KR",sans-serif;color:#fff}
+.ppt .tb h3::before{content:"";display:inline-block;width:20px;height:20px;margin-right:14px;background:#ffd800;box-shadow:2px 2px 0 #00143f;vertical-align:1px}
+.ppt .tb p{margin:0 0 3px 34px}
+.ppt .tb.big{top:230px;font-size:42px;line-height:1.5}
+.ppt .tb.big p{margin:0 0 34px 0}
+.ppt .y{color:#ffff00;font-weight:700}
+.ppt .r{color:#ff2626;font-weight:700;text-decoration:underline}
+.ppt .src{margin-top:16px;font-size:21px;color:#bcd0f6}
+.ppt .ft{position:absolute;left:0;right:0;bottom:0;height:56px;padding:0 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,22,80,.62);border-top:3px solid #ffd800;font:500 24px "Noto Sans KR",sans-serif;color:#d4e3ff}
+.ppt .chart{position:absolute;left:70px;top:196px}
+.ppt .note{position:absolute;left:1240px;right:70px;top:300px;font:700 36px/1.55 "Noto Sans KR",sans-serif;color:#fff;text-shadow:2px 2px 0 #06205c}
+.ppt .note p{margin:0 0 26px;padding-left:44px;text-indent:-44px}
+.ppt .note p::before{content:"";display:inline-block;width:20px;height:20px;margin:0 24px 0 0;background:#ffd800;box-shadow:2px 2px 0 #00143f;vertical-align:3px}
+.half{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#f2efe6}
+.hin{position:absolute;inset:0}
+.hsh{position:absolute;inset:0;background:#000;opacity:0}
 </style>
 </head>
 <body class="boot">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#f5c400"/><stop offset="1" stop-color="#b37400"/></linearGradient><linearGradient id="lks" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d8794"/><stop offset=".5" stop-color="#eef2f6"/><stop offset="1" stop-color="#6b7480"/></linearGradient></defs></svg>
 <div id="css"></div>
 <canvas id="gl"></canvas>
 <div id="hud">
   <div id="cap"><span class="tx"></span></div>
   <div id="cos"><div class="cb"><span class="tx"></span></div><div class="ce"><span class="tx"></span></div><div class="cc"><span class="tx"></span></div></div>
-  <div id="mq"></div>
-  <div id="cur"><svg class="ar" width="30" height="34" viewBox="0 0 30 34"><path d="M3 2v25.5l6.6-6.2 4.6 10.4 4.4-1.9-4.5-10.2h9.1z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="no" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#fff" stroke="#c62e24" stroke-width="3.2"/><path d="M7.5 22.5l15-15" stroke="#c62e24" stroke-width="3.2"/></svg></div>
+    <div id="cur"><svg class="ar" width="30" height="34" viewBox="0 0 30 34"><path d="M3 2v25.5l6.6-6.2 4.6 10.4 4.4-1.9-4.5-10.2h9.1z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="no" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#fff" stroke="#c62e24" stroke-width="3.2"/><path d="M7.5 22.5l15-15" stroke="#c62e24" stroke-width="3.2"/></svg></div>
   <div id="flash"></div>
 </div>
 
 <div class="slide L-title" id="slide">
-  <div class="ttl" id="ttl"><span class="tx">암호학적 무결성의 물리적 한계</span></div>
-  <div class="sub" id="sub"><span class="tx">2026. 12.</span></div>
+  <div class="ttl" id="ttl"><span class="tx"></span></div>
+  <div class="sub" id="sub"><span class="tx"></span></div>
   <div class="web" id="web">
     <div class="wbar"><div class="wdots"><i></i><i></i><i></i></div><div class="url"><svg width="14" height="18" viewBox="0 0 14 18"><rect x="1.5" y="7.6" width="11" height="9" rx="1.6" fill="none" stroke="#6b7383" stroke-width="1.6"/><path d="M4.2 7.6V5.1a2.8 2.8 0 0 1 5.6 0v2.5" fill="none" stroke="#6b7383" stroke-width="1.6"/></svg>science-squad-buram.netlify.app</div></div>
     <div class="wbody">
@@ -133,12 +165,13 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
   <div class="eq" id="eq"><span class="tx"></span></div>
   <div class="eqs" id="eqs"><span class="tx"></span></div>
   <div class="pg" id="pg">1</div>
+  <div class="ppt" id="ppt"><div class="pp p-title on"><svg class="sw" viewBox="0 0 1920 1080"><path d="M0 812C470 700 1120 1000 1920 742V1080H0Z" fill="#fff" opacity=".16"/><path d="M0 902C610 770 1190 1062 1920 868V1080H0Z" fill="#fff" opacity=".3"/><path d="M0 858C540 744 1160 1034 1920 806" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><path d="M0 948C640 830 1220 1080 1920 930" fill="none" stroke="#ffd800" stroke-width="4" opacity=".8"/></svg><svg class="lock" width="210" height="250" viewBox="0 0 210 250"><path d="M52 118V80a53 53 0 0 1 106 0v38" fill="none" stroke="url(#lks)" stroke-width="22"/><rect x="18" y="110" width="174" height="128" rx="18" fill="url(#lkg)" stroke="#8a5a00" stroke-width="4"/><path d="M32 124h146v24c-48 14-98 14-146 0z" fill="#fff" opacity=".45"/><circle cx="105" cy="168" r="17" fill="#3b2600"/><path d="M97 176h16l5 36h-26z" fill="#3b2600"/></svg><div class="wa">암호학적 무결성의<br>물리적 한계</div><div class="st">- 열역학 제2법칙과 란다우어 원리를 중심으로 -</div><div class="who">과학 특공대<br>2026. 12.</div></div><div class="pp p-body"><div class="bar"><h1>I. 이론적 배경</h1></div><div class="tb"><h3>1. 엔트로피(Entropy)의 정의</h3><p>· 볼츠만(L. Boltzmann, 1877)은 계의 거시상태에 대응하는 미시상태의 수를 <i>W</i>라고 할 때 엔트로피를 <span class="r">S = k<sub>B</sub> ln W</span> 로 정의함. 여기서 k<sub>B</sub> = 1.380649 × 10<sup>−23</sup> J/K 는 <span class="y">볼츠만 상수</span>임</p><p>· 열역학 제2법칙에 의해 고립계의 엔트로피는 절대 감소하지 않음 (ΔS ≥ 0)</p><h3>2. 란다우어 원리(Landauer's Principle)</h3><p>· 1961년 IBM의 롤프 란다우어(R. Landauer)는 1비트의 정보를 비가역적으로 지울 때 최소 <span class="r">E = k<sub>B</sub>T ln 2</span> 의 에너지가 열로 방출되어야 함을 증명함 (T = 300 K 일 때 약 2.87 × 10<sup>−21</sup> J)</p><h3>3. 해시 함수와 HMAC</h3><p>· SHA-256은 임의 길이의 입력을 256비트 출력으로 대응시키는 <span class="y">일방향 함수</span>로, 출력으로부터 입력을 역산하는 것이 계산적으로 불가능함</p><p>· HMAC(K, m) = H((K ⊕ opad) ∥ H((K ⊕ ipad) ∥ m)) 으로 메시지의 무결성과 출처를 동시에 검증함</p><h3>4. 무차별 대입 공격(Brute-force Attack)</h3><p>· n비트 키가 가질 수 있는 경우의 수는 <span class="r">2<sup>n</sup></span> 가지이므로 평균 2<sup>n−1</sup> 번의 시도가 필요함</p><h3>5. 정보와 열역학의 관계</h3><p>· 맥스웰의 도깨비(Maxwell's demon) 역설은 도깨비가 측정한 정보를 <span class="y">지우는 과정</span>에서 엔트로피가 증가하므로 제2법칙에 위배되지 않음 (C. Bennett, 1982)</p><div class="src">※ 출처: 위키백과, 네이버 지식백과, 물리학Ⅱ 교과서, 나무위키</div></div><div class="ft"><span>과학 특공대 | 물리 탐구 발표</span><span>2</span></div></div><div class="pp p-body"><div class="bar"><h1>II. 키 길이에 따른 해킹 시간</h1></div><svg class="chart" width="1120" height="780" viewBox="0 0 1120 780" font-family="Gulim, 'Noto Sans KR', sans-serif" font-size="24" fill="#000"><rect x="1.5" y="1.5" width="1117" height="777" fill="#fff" stroke="#000" stroke-width="3"/><text x="560" y="54" text-anchor="middle" font-size="32" font-weight="700">키 길이와 해킹 시간의 관계</text><rect x="110" y="130.0" width="790" height="520.0" fill="#c0c0c0" stroke="#808080" stroke-width="2"/><g stroke="#000" stroke-width="1.4"><line x1="110" y1="563.3" x2="900" y2="563.3"/><line x1="110" y1="476.7" x2="900" y2="476.7"/><line x1="110" y1="390.0" x2="900" y2="390.0"/><line x1="110" y1="303.3" x2="900" y2="303.3"/><line x1="110" y1="216.7" x2="900" y2="216.7"/><line x1="110" y1="130.0" x2="900" y2="130.0"/></g><g stroke="#000" stroke-width="2"><line x1="110" y1="130.0" x2="110" y2="650"/><line x1="110" y1="650" x2="900" y2="650"/><line x1="110.0" y1="650" x2="110.0" y2="658"/><line x1="307.5" y1="650" x2="307.5" y2="658"/><line x1="505.0" y1="650" x2="505.0" y2="658"/><line x1="702.5" y1="650" x2="702.5" y2="658"/><line x1="900.0" y1="650" x2="900.0" y2="658"/></g><text x="98" y="658.0" text-anchor="end">0</text><text x="98" y="571.3" text-anchor="end">20</text><text x="98" y="484.7" text-anchor="end">40</text><text x="98" y="398.0" text-anchor="end">60</text><text x="98" y="311.3" text-anchor="end">80</text><text x="98" y="224.7" text-anchor="end">100</text><text x="98" y="138.0" text-anchor="end">120</text><text x="110.0" y="686" text-anchor="middle">0</text><text x="307.5" y="686" text-anchor="middle">64</text><text x="505.0" y="686" text-anchor="middle">128</text><text x="702.5" y="686" text-anchor="middle">192</text><text x="900.0" y="686" text-anchor="middle">256</text><text x="505" y="740" text-anchor="middle">키 길이 (비트)</text><text transform="translate(40 390) rotate(-90)" text-anchor="middle">해킹 시간 (년)</text><polyline class="ln" points="110.0,650.0 307.5,541.7 505.0,433.3 702.5,325.0 900.0,216.7" pathLength="1" fill="none" stroke="#000080" stroke-width="4" stroke-dasharray="1" stroke-dashoffset="0"/><path class="mk" d="M110.0 639.0l11 11-11 11-11-11z" fill="#000080"/><path class="mk" d="M307.5 530.7l11 11-11 11-11-11z" fill="#000080"/><path class="mk" d="M505.0 422.3l11 11-11 11-11-11z" fill="#000080"/><path class="mk" d="M702.5 314.0l11 11-11 11-11-11z" fill="#000080"/><path class="mk" d="M900.0 205.7l11 11-11 11-11-11z" fill="#000080"/><rect x="928" y="352" width="164" height="60" fill="#fff" stroke="#000" stroke-width="2"/><line x1="944" y1="382" x2="1000" y2="382" stroke="#000080" stroke-width="4"/><path d="M972 371l11 11-11 11-11-11z" fill="#000080"/><text x="1012" y="391">계열1</text></svg><div class="note"><p>키 길이 ↑ → 해킹 시간 ↑</p><p>그래프가 <span class="y">직선</span>이므로 정비례 관계임</p><p>∴ 256비트 키는 128비트 키보다 <span class="r">약 2배</span> 안전함</p></div><div class="ft"><span>과학 특공대 | 물리 탐구 발표</span><span>3</span></div></div><div class="pp p-body"><div class="bar"><h1>III. 결론</h1></div><div class="tb big"><p>1. 클라이언트에서 점수를 조작해도 서버의 <span class="y">HMAC 서명 검증</span>에서 차단됨 (403 Forbidden)</p><p>2. 256비트 키를 전수 조사하려면 최소 <span class="r">3.32 × 10<sup>56</sup> J</span> 필요 (태양 약 18억 6천만 개분)</p><p id="pend">3. <span class="tx"></span></p></div><div class="ft"><span>과학 특공대 | 물리 탐구 발표</span><span>4</span></div></div><div class="pp p-title"><svg class="sw" viewBox="0 0 1920 1080"><path d="M0 812C470 700 1120 1000 1920 742V1080H0Z" fill="#fff" opacity=".16"/><path d="M0 902C610 770 1190 1062 1920 868V1080H0Z" fill="#fff" opacity=".3"/><path d="M0 858C540 744 1160 1034 1920 806" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><path d="M0 948C640 830 1220 1080 1920 930" fill="none" stroke="#ffd800" stroke-width="4" opacity=".8"/></svg><div class="wa thx">감사합니다</div></div></div>
 </div>
-<p id="err" hidden>3D 라이브러리를 불러오지 못했다. 인터넷 연결을 확인해 줘.</p>
+<p id="err" hidden>3D 라이브러리를 못 불러왔어요. 인터넷 연결을 확인해 주세요</p>
 
 <script>
 (function () {
-  var f = function () { var k = Math.min(innerWidth * .84 / 1920, innerHeight * .84 / 1080); document.documentElement.style.setProperty('--k', k); };
+  var f = function () { var k = Math.max(innerWidth / 1920, innerHeight / 1080); document.documentElement.style.setProperty('--k', k); };
   f(); addEventListener('resize', f);
   setTimeout(function () { if (document.body.classList.contains('boot')) document.getElementById('err').hidden = false; }, 12000);
 })();
@@ -157,7 +190,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* 3D models (models/*.glb, authored by tools/build-models.mjs) start loading right away */
-const GLB_NAMES = ['key', 'battery', 'chamber', 'parts', 'earth'];
+const GLB_NAMES = ['battery', 'chamber', 'parts', 'earth'];
 const GLB_AT = JSON.parse(document.getElementById('model-urls').textContent || '{}');
 const GLB_P = Promise.all(GLB_NAMES.map(n => new GLTFLoader().loadAsync(GLB_AT[n] || `models/${n}.glb`)));
 
@@ -356,7 +389,13 @@ const AU = {
   boom() { if (!this.ok()) return; this.tone({ f: 62, f1: 26, d: 2.8, g: .55, a: .01, rev: .7 }); this.nz({ d: 2.5, ft: 'lowpass', f: 4000, f1: 70, q: .3, g: .4, a: .005, rev: .9 }); },
   choir(d) { if (!this.ok()) return; d /= TEMPO; [110, 164.8, 220, 277.2, 329.6].forEach((f, i) => this.tone({ at: i * .18, f, d, g: .028, a: d * .4, rev: .8 })); },
   land() { if (!this.ok()) return; this.tone({ f: 880, f1: 660, d: .12, g: .04 }); this.nz({ d: .02, ft: 'highpass', f: 3000, g: .1 }); },
-  tick() { if (!this.ok()) return; this.nz({ d: .006, ft: 'highpass', f: 3500, g: .06 }); }
+  tick() { if (!this.ok()) return; this.nz({ d: .006, ft: 'highpass', f: 3500, g: .06 }); },
+  rip() {
+    if (!this.ok()) return;
+    for (let i = 0; i < 30; i++) this.nz({ at: i * .016 + Math.random() * .01, d: .02 + Math.random() * .035, f: 1500 + Math.random() * 3800, q: 1.4, g: .1 + .26 * Math.sin(PI * i / 30) });
+    this.nz({ d: .6, ft: 'highpass', f: 2600, f1: 800, g: .1, a: .02 });
+    this.tone({ f: 96, f1: 36, d: .5, g: .38 }); this.nz({ at: .05, d: 1.3, f: 1100, f1: 160, q: .6, g: .12, a: .15, rev: .5 });
+  }
 };
 
 /* ============================================================ rich text + Korean IME typing */
@@ -421,14 +460,14 @@ class TB {
 }
 const T = {
   ttl: new TB($('#ttl'), slideEl, 0), sub: new TB($('#sub'), slideEl, 0),
-  eq: new TB($('#eq'), slideEl, 6), eqs: new TB($('#eqs'), slideEl, 6)
+  eq: new TB($('#eq'), slideEl, 6), eqs: new TB($('#eqs'), slideEl, 6), pend: new TB($('#pend'), slideEl, 4)
 };
 const CI = [0, 1, 2, 3].map(i => new TB($('#ci' + i), slideEl, 0));
 const CAP = { el: $('#cap'), tb: null, a: null, x: 0, y: 0, vis: false };
 CAP.tb = new TB(CAP.el, hud, 4);
 const COS = { b: new TB($('#cos .cb'), hud, 3), e: new TB($('#cos .ce'), hud, 3), c: new TB($('#cos .cc'), hud, 3) };
 const FR = { a: new Frame(slideEl) };
-const ALLTB = [T.ttl, T.sub, T.eq, T.eqs, ...CI, CAP.tb, COS.b, COS.e, COS.c];
+const ALLTB = [T.ttl, T.sub, T.eq, T.eqs, T.pend, ...CI, CAP.tb, COS.b, COS.e, COS.c];
 
 function edit(tb, str, t0 = 0, o = {}) {
   const prev = tb.want != null ? tb.want : tb.raw; tb.want = str;
@@ -453,6 +492,12 @@ function edit(tb, str, t0 = 0, o = {}) {
 }
 function layout(n) { slideEl.classList.toggle('L-title', n === 'title'); slideEl.classList.toggle('L-content', n === 'content'); ALLTB.forEach(t => t.fr.sync()); }
 const vis = (el, on) => { el.style.display = on ? 'block' : 'none'; };
+/* the school deck that fills the screen at the start and the end */
+const PPT = { el: $('#ppt'), pages: [...document.querySelectorAll('#ppt .pp')] };
+const ghost = on => slideEl.classList.toggle('ghost', on);          // the slide's own page goes transparent: things float in the dark
+const pptVis = on => { PPT.el.style.display = on ? '' : 'none'; };
+function pptShow(n) { PPT.pages.forEach((p, i) => { p.classList.toggle('on', i === n); p.style.clipPath = ''; p.style.zIndex = ''; }); }
+function chartSet(e) { const pg = PPT.pages[2]; pg.querySelector('.ln').style.strokeDashoffset = (1 - e).toFixed(4); pg.querySelectorAll('.mk').forEach((m, i) => { m.style.opacity = e >= i / 4 - 1e-6 ? 1 : 0; }); }
 
 /* ============================================================ hall of fame + devtools inside the slide */
 /* the real board (score order, survival time, kills, level); the player's own record is the one row inserted */
@@ -527,7 +572,7 @@ const addSprite = (parent, color, tex = glowTex) => { const s = new THREE.Sprite
 /* floor (shadow only) */
 const floorM = new THREE.ShadowMaterial({ opacity: 0 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), floorM); floor.rotation.x = -PI / 2; floor.receiveShadow = true; room.add(floor);
-/* studio mat: radial sweep that melts into the background, with fine concentric scale marks */
+/* studio floor: fine concentric scale marks that melt into the dark */
 const matMat = new THREE.ShaderMaterial({
   uniforms: { op: { value: 0 } }, transparent: true, depthWrite: false,
   vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -542,8 +587,7 @@ void main(){
   float band = step(fract(r / 5.), .07) * step(4., r);
   float tk = ln(a / 3., fa / 3. * 1.3) * band + ln(a / 15., fa / 15. * 1.3) * step(fract(r / 5.), .16) * step(4., r);
   float ink = clamp(m1 * .07 + m5 * .24 + tk * .26, 0., .5);
-  vec3 c = mix(vec3(.94), vec3(.62, .63, .65), ink);
-  gl_FragColor = vec4(c, fade * op * (.78 + ink * .3));
+  gl_FragColor = vec4(vec3(.52, .6, .74), fade * op * ink * 1.3);
 }`
 });
 const mat = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), matMat); mat.rotation.x = -PI / 2; mat.position.set(6, 0, -5); mat.renderOrder = -1; room.add(mat);
@@ -572,9 +616,9 @@ const catcher = new THREE.Mesh(new THREE.PlaneGeometry(16, 9), new THREE.ShadowM
 const slideToRoom = (px, py, z = 0) => new THREE.Vector3((px - 960) / 120, 5 + (540 - py) / 120, z);
 const raw = h => new THREE.Color().setHex(h, THREE.LinearSRGBColorSpace);   // shader colours, written as displayed
 
-/* ---------------- X-ray layers behind the page: website glass (the slide itself), client-code glass, HMAC barrier, server key */
-const LZ = { code: -11, wall: -22, key: -28.5, keyX: 6.6 };
-const FX = { web: -1e9, code: -1e9, wall: -1e9 };           // clock time of the last ripple on each layer
+/* ---------------- behind the page: the page turns to glass; the server's check is a dark sheet that only shows where it is hit */
+const LZ = { wall: -22 };
+const FX = { web: -1e9, wall: -1e9 };           // clock time of the last ripple on the page and of the last hit on the check
 function glassMat(o) {
   return new THREE.ShaderMaterial({
     uniforms: {
@@ -604,99 +648,135 @@ void main(){
 }
 const rawTex = t => { t.colorSpace = THREE.NoColorSpace; return t; };
 const ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
-/* layer 1: the page itself turns to glass; this adds its edges, sheen and ripple */
+/* the page itself turns to glass; this adds its edges, sheen and ripple */
 const webGlass = new THREE.Mesh(new THREE.PlaneGeometry(16, 9), glassMat({ w: 16, h: 9, edge: 0xa9c6ff })); webGlass.position.z = .02; slideG.add(webGlass);
-/* layer 2: the game's client code */
-const CODE = { W: 1600, H: 900, text: '', hl: 0 };
-const codeTex = rawTex(canvasTex(CODE.W, CODE.H, null));
-codeTex.userData.draw = g => {
-  g.clearRect(0, 0, CODE.W, CODE.H);
-  g.fillStyle = 'rgba(150,180,240,.62)'; g.font = '500 30px "IBM Plex Mono", monospace'; g.fillText('game.min.js', 80, 86);
-  g.fillStyle = 'rgba(150,180,240,.2)'; g.fillRect(80, 116, CODE.W - 160, 2);
-  const fs = 46, lh = 74, x0 = 80;
-  g.font = `500 ${fs}px "IBM Plex Mono", "Noto Sans KR", monospace`;
-  const maxC = Math.floor((CODE.W - 2 * x0) / g.measureText('0').width), lines = [];
-  for (const L of CODE.text.split('\n')) { if (!L.length) { lines.push(''); continue; } for (let i = 0; i < L.length; i += maxC) lines.push(L.slice(i, i + maxC)); }
-  lines.forEach((L, i) => {
-    const y = 200 + i * lh;
-    if (CODE.hl) { g.fillStyle = 'rgba(70,130,255,.5)'; g.fillRect(x0 - 6, y - fs * .86, g.measureText(L).width + 12, lh); }
-    g.fillStyle = L.trim().startsWith('//') ? '#93a6c8' : '#dce8ff'; g.fillText(L, x0, y);
-  });
-};
-const codeP = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 7.2), glassMat({ w: 12.8, h: 7.2, map: codeTex, base: 0x0a1222, baseA: .76, edge: 0x8fb4ff }));
-codeP.position.set(0, 5, LZ.code); room.add(codeP);
-/* layer 3: the server's HMAC check, a wall of hash digits */
-const hexTex = rawTex(canvasTex(2048, 1024, g => {
-  g.clearRect(0, 0, 2048, 1024); g.fillStyle = '#fff'; g.font = '500 50px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  let h = SIG_NEW; for (let r = 0; r < 16; r++) { h = hmac(h, 'row' + r); for (let i = 0; i < 64; i++) g.fillText(h[i], i * 32 + 16, r * 64 + 34); }
-}));
-hexTex.wrapS = hexTex.wrapT = THREE.RepeatWrapping;
-const wallM = new THREE.ShaderMaterial({
-  uniforms: { hexT: { value: hexTex }, t: { value: 0 }, op: { value: 0 }, deny: { value: 0 }, flk: { value: 0 }, hitT: { value: -1 }, hitP: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2(46, 28) } },
+const PLANE_V = 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }';
+/* the HMAC check: a fine lattice of points, dark until the packet lands; then a wavefront lights it, red on a deny */
+const shieldM = new THREE.ShaderMaterial({
+  uniforms: { t: { value: 0 }, op: { value: 0 }, deny: { value: 0 }, flk: { value: 0 }, hitT: { value: -1 }, hitP: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2(46, 28) } },
   transparent: true, depthWrite: false, ...ADD, side: THREE.DoubleSide,
-  vertexShader: 'varying vec2 vU; varying float vG; void main(){ vU = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vG = 1. - abs(dot(normalize(normalMatrix*normal), normalize(-mv.xyz))); gl_Position = projectionMatrix*mv; }',
-  fragmentShader: `uniform sampler2D hexT; uniform float t, op, deny, flk, hitT; uniform vec2 hitP, size; varying vec2 vU; varying float vG;
-float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  vertexShader: PLANE_V,
+  fragmentShader: `uniform float t, op, deny, flk, hitT; uniform vec2 hitP, size; varying vec2 vU;
 void main(){
-  vec2 p = (vU - .5) * size;
-  float rowH = .34, cw = rowH * .5, row = floor(p.y / rowH), f = fract(p.y / rowH);
-  float sp = (hh(vec2(row, 3.)) - .5) * 2.4;
-  float gx = (p.x + t * sp) / cw;
-  vec2 tuv = vec2(gx / 64., 1. - (mod(row, 16.) + 1. - f) / 16.);
-  vec2 sc = vec2(p.x / cw / 64., p.y / rowH / 16.);
-  float gl = textureGrad(hexT, tuv, dFdx(sc), dFdy(sc)).a;
-  float cell = floor(gx);
-  float tw = hh(vec2(cell, row) + floor(t * 2.3 + hh(vec2(row, cell)) * 7.));
-  float br = .14 + .6 * smoothstep(.7, .98, tw);
-  float band = .5 + .5 * sin(p.y * .35 - t * .6 + sin(p.x * .08 + t * .2) * 2.);
-  float d = length(p - hitP), fall = .3 + .7 * exp(-dot(p, p) / 180.);
-  vec3 amber = vec3(1., .6, .2), red = vec3(1., .14, .08);
-  vec3 col = amber * (gl * br * (.55 + .45 * band) + .05 * (.6 + .4 * band)) * fall;
-  col += amber * .06 * exp(-abs(p.y) * 3.) * (.5 + .5 * band);
-  col += amber * .1 * pow(vG, 3.) * fall;
-  float ring = hitT < 0. ? 0. : exp(-pow((d - hitT * 10.) * 1.1, 2.)) * exp(-hitT * .9);
-  float core = hitT < 0. ? 0. : exp(-d * .9) * exp(-hitT * 2.2);
-  col += mix(vec3(1., .8, .45), red, deny) * (ring * .9 + core * 1.4);
-  float dz = clamp(deny * exp(-d * .13) + flk, 0., 1.);
-  col = mix(col, red * dot(col, vec3(.45)) * 2.4, dz);
-  col += red * (deny * exp(-d * .55) * .55 + flk * .04);
-  float e = smoothstep(0., .2, vU.x) * smoothstep(1., .8, vU.x) * smoothstep(0., .24, vU.y) * smoothstep(1., .76, vU.y);
-  gl_FragColor = vec4(col * e * op, 1.);
+  vec2 p = (vU - .5) * size, g = p / .42, f = fract(g) - .5;
+  float dd = length(f), fw = fwidth(dd), lod = 1. - smoothstep(.1, .3, length(fwidth(g)));
+  float dots = (1. - smoothstep(.06 - fw, .06 + fw, dd)) * lod;
+  float d = length(p - hitP), on = step(0., hitT), R = hitT * 8.5;
+  float wave = on * exp(-pow((d - R) * 1.5, 2.)) * exp(-hitT * .5);
+  float lit = on * smoothstep(R + .6, R - 4.5, d) * exp(-hitT * .32);
+  float core = on * exp(-d * 1.1) * exp(-hitT * 1.8);
+  float fall = exp(-dot(p, p) / 150.);
+  vec3 c = mix(vec3(.6, .72, 1.), vec3(1., .2, .13), deny);
+  float lv = dots * (.06 * fall + lit * .85 * fall + wave * 1.4 + flk * fall) + wave * .2 * fall + core * 1.2;
+  float e = smoothstep(0., .2, vU.x) * smoothstep(1., .8, vU.x) * smoothstep(0., .22, vU.y) * smoothstep(1., .78, vU.y);
+  gl_FragColor = vec4(c * lv * e * op, 1.);
 }`
 });
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(46, 28), wallM); wall.position.set(0, 5, LZ.wall); room.add(wall);
-/* signature check shown on the wall where the packet hit */
-const CMP = { W: 1600, H: 960, w: 8, h: 4.8, x0: 96, fs: 58, cw: 34.8, yOld: [196, 270], yNew: [536, 610] };
+const shield = new THREE.Mesh(new THREE.PlaneGeometry(46, 28), shieldM); shield.position.set(0, 5, LZ.wall); room.add(shield);
+/* 403, written into the dark above where the packet stopped */
+const t403Tex = rawTex(canvasTex(1024, 420, g => {
+  g.clearRect(0, 0, 1024, 420); g.textAlign = 'center'; g.fillStyle = '#fff';
+  g.font = '500 300px "IBM Plex Mono", monospace'; g.fillText('403', 512, 290);
+  g.font = '400 54px "IBM Plex Mono", monospace'; g.fillText('Forbidden', 512, 392);
+}));
+const t403M = new THREE.ShaderMaterial({
+  uniforms: { map: { value: t403Tex }, op: { value: 0 }, t: { value: 0 } }, transparent: true, depthWrite: false, ...ADD,
+  vertexShader: PLANE_V,
+  fragmentShader: `uniform sampler2D map; uniform float op, t; varying vec2 vU;
+float hh(float x){ return fract(sin(x * 91.7) * 43758.5); }
+void main(){
+  float band = floor(vU.y * 24.), jit = (hh(band + floor(t * 20.)) - .5) * .06 * (1. - smoothstep(.3, .9, op));
+  float a = texture2D(map, vU + vec2(jit, 0.)).a;
+  gl_FragColor = vec4(vec3(1., .26, .17) * a * op * 1.3, 1.);
+}`
+});
+const t403 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.3), t403M); t403.position.set(0, 7.05, LZ.wall - .05); room.add(t403);
+/* the signature check, written straight into the dark; a scan line reveals it top to bottom */
+const CMP = { W: 1600, H: 700, w: 8, h: 3.5, x0: 96, fs: 58, cw: 34.8, yOld: [170, 244], yNew: [490, 564] };
 const cmpTex = rawTex(canvasTex(CMP.W, CMP.H, g => {
   g.clearRect(0, 0, CMP.W, CMP.H);
   const x0 = CMP.x0;
-  g.fillStyle = '#9fb0d0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('받은 서명', x0, 112);
+  g.fillStyle = '#8f9ab0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('받은 서명', x0, 92);
   g.font = `500 ${CMP.fs}px "IBM Plex Mono", monospace`; CMP.cw = g.measureText('0').width;
-  const hexAt = (sig, ys, cmp) => ys.forEach((y, line) => { for (let k = 0; k < 32; k++) { const i = line * 32 + k, ch = sig[i]; g.fillStyle = cmp ? (cmp[i] === ch ? '#eef3ff' : '#ff5a4e') : '#dfe6f4'; g.fillText(ch, x0 + (k + (k >> 3) * .6) * CMP.cw, y); } });
+  const hexAt = (sig, ys, cmp) => ys.forEach((y, line) => { for (let k = 0; k < 32; k++) { const i = line * 32 + k, ch = sig[i]; g.fillStyle = cmp ? (cmp[i] === ch ? '#eef3ff' : '#ff5a4e') : '#cfd7e6'; g.fillText(ch, x0 + (k + (k >> 3) * .6) * CMP.cw, y); } });
   hexAt(SIG_OLD, CMP.yOld);
-  g.fillStyle = '#9fb0d0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('서버가 계산한 서명', x0, 400);
-  g.fillStyle = '#7484a4'; g.font = '400 32px "IBM Plex Mono", monospace'; g.fillText('HMAC-SHA256(키, score=999999)', x0, 452);
+  g.fillStyle = '#8f9ab0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('서버가 계산한 서명', x0, 360);
+  g.fillStyle = '#66728a'; g.font = '400 32px "IBM Plex Mono", monospace'; g.fillText('HMAC-SHA256(키, score=999999)', x0, 410);
   g.font = `500 ${CMP.fs}px "IBM Plex Mono", monospace`; hexAt(SIG_NEW, CMP.yNew, SIG_OLD);
-  g.fillStyle = 'rgba(160,176,208,.28)'; for (let x = x0; x < CMP.W - 90; x += 26) g.fillRect(x, 690, 14, 3);
-  g.fillStyle = '#ff6a5e'; g.font = '700 66px "IBM Plex Mono", monospace'; g.fillText('403 Forbidden', x0, 800);
-  g.fillStyle = '#9fb0d0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('서명이 다름', x0, 872);
 }));
-const cmpP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), glassMat({ w: CMP.w, h: CMP.h, map: cmpTex, base: 0x070b14, baseA: .84, edge: 0xffa45c }));
-cmpP.position.set(0, 5, LZ.wall + .5); room.add(cmpP);
+const cmpM = new THREE.ShaderMaterial({
+  uniforms: { map: { value: cmpTex }, op: { value: 0 }, reveal: { value: 0 } }, transparent: true, depthWrite: false,
+  vertexShader: PLANE_V,
+  fragmentShader: `uniform sampler2D map; uniform float op, reveal; varying vec2 vU;
+void main(){
+  float y = 1. - vU.y, shown = 1. - smoothstep(reveal - .004, reveal, y), scan = reveal < 1.02 ? exp(-abs(y - reveal) * 160.) : 0.;
+  vec4 tx = texture2D(map, vU);
+  gl_FragColor = vec4(tx.rgb + vec3(.6, .75, 1.) * scan, clamp(tx.a * shown + scan * .3, 0., 1.) * op);
+}`
+});
+const cmpP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), cmpM); cmpP.position.set(0, 5, LZ.wall + .5); room.add(cmpP);
 function cmpWorld(cx, cy) { cmpP.updateMatrixWorld(); return cmpP.localToWorld(new THREE.Vector3((cx / CMP.W - .5) * CMP.w, (.5 - cy / CMP.H) * CMP.h, .01)); }
-/* the server key behind the wall: a light filament in a glass capsule, gyro rings */
-const KEY = (() => {
-  const g = new THREE.Group(); g.position.set(LZ.keyX, 5.3, LZ.key); room.add(g);
-  const M = GLB.key; g.add(M);
-  Object.assign(node(M, 'KeyGlass').material, { depthWrite: false, envMapIntensity: 2.4 });
-  const coreM = node(M, 'KeyCore').material;
-  const glowA = addSprite(g, 0xffc46a), glowB = addSprite(g, 0xff9d3a);
-  glowA.scale.set(.55, 2.9, 1); glowB.scale.set(2.6, 4.2, 1);
-  const rings = [0, 1, 2].map(k => node(M, 'Ring' + k)), ringM = rings[0].material;
-  const lamp = new THREE.PointLight(0xffb45a, 0, 6, 2); g.add(lamp);
-  return { g, coreM, glowA, glowB, rings, ringM, lamp };
+
+/* ---------------- the school deck tears in two: each half is a copy of the deck page, clipped along one ragged line */
+const TPTS = (() => { const r = rng(4242), out = []; let w = 0; for (let y = 0; y <= 1080; y += 18) { w = w * .55 + (r() - .5) * 34; out.push([1012 - (y - 540) * .13 + w + (r() - .5) * 7, y]); } return out; })();
+const TEAR = [];
+function tearMake() {
+  tearClear();
+  const r = rng(99);
+  for (const s of [-1, 1]) {
+    const fib = TPTS.map(([x, y]) => [x - s * (4 + r() * 9), y]);           // paper fibres stick out past the printed edge
+    const poly = L => (s < 0 ? [[0, 0], ...L, [0, 1080]] : [[1920, 0], ...L, [1920, 1080]]).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',');
+    const w = document.createElement('div'); w.className = 'half'; w.style.clipPath = `polygon(${poly(fib)})`;
+    const inn = document.createElement('div'); inn.className = 'hin'; inn.style.clipPath = `polygon(${poly(TPTS)})`;
+    const c = PPT.el.cloneNode(true); c.removeAttribute('id'); c.style.display = ''; c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    const sh = document.createElement('div'); sh.className = 'hsh';
+    inn.append(c, sh); w.append(inn);
+    const o = new CSS3DObject(w); o.scale.setScalar(1 / 120); slideG.add(o);
+    TEAR.push({ o, sh, s });
+  }
+}
+function tearClear() { for (const h of TEAR) slideG.remove(h.o); TEAR.length = 0; }
+function tearUpd() {
+  const e = S.tear;
+  for (const h of TEAR) {
+    const s = h.s;
+    h.o.visible = S.tearOn > 0 && room.visible;
+    h.o.position.set(s * (e * 7 + e * e * 14), -e * e * 7, .02 + 8.2 * Math.sin(1.2 * e) + 4.6 * Math.sin(.5 * e) + e * 4);   // stays in front of the page while it swings
+    h.o.rotation.set(-e * .5, s * e * 1.2, -s * e * .4);
+    const op = (e * .62).toFixed(3); if (h.sh.style.opacity !== op) h.sh.style.opacity = op;
+  }
+}
+/* scraps of paper and blue print thrown off the tear */
+const NBIT = 90, BITS = (() => {
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), NBIT);
+  const c = new THREE.Color(), r = rng(31);
+  for (let i = 0; i < NBIT; i++) m.setColorAt(i, c.setHex(r() < .45 ? 0xf2efe6 : r() < .5 ? 0x2b74e2 : 0x0d47b0));
+  m.frustumCulled = false; m.visible = false; slideG.add(m);
+  return { m, P: new Float32Array(NBIT * 3), V: new Float32Array(NBIT * 3), A: new Float32Array(NBIT * 3), W: new Float32Array(NBIT * 3), Z: new Float32Array(NBIT), t: 0 };
 })();
-const KEYROOM = KEY.g.position.clone();
+function bitsBurst() {
+  if (TL.instant) return;
+  for (let i = 0; i < NBIT; i++) {
+    const q = TPTS[(Math.random() * TPTS.length) | 0], j = i * 3, R = () => Math.random() - .5;
+    BITS.P.set([(q[0] - 960) / 120, (540 - q[1]) / 120, .05], j);
+    BITS.V.set([R() * 6, Math.random() * 3 - .6, 2 + Math.random() * 8], j);
+    BITS.A.set([R() * TAU, R() * TAU, R() * TAU], j); BITS.W.set([R() * 14, R() * 14, R() * 14], j);
+    BITS.Z[i] = .05 + Math.random() * .17;
+  }
+  BITS.t = 0; BITS.m.visible = true;
+}
+function bitsUpd(dt) {
+  if (!BITS.m.visible) return;
+  BITS.t += dt; if (BITS.t > 4) { BITS.m.visible = false; return; }
+  for (let i = 0; i < NBIT; i++) {
+    const j = i * 3;
+    BITS.V[j + 1] -= 5 * dt;
+    for (let k = 0; k < 3; k++) { BITS.V[j + k] *= 1 - dt * .4; BITS.P[j + k] += BITS.V[j + k] * dt; BITS.A[j + k] += BITS.W[j + k] * dt; }
+    _p.set(BITS.P[j], BITS.P[j + 1], BITS.P[j + 2]); _q.setFromEuler(_e.set(BITS.A[j], BITS.A[j + 1], BITS.A[j + 2])); _s.set(BITS.Z[i], BITS.Z[i] * .7, 1);
+    BITS.m.setMatrixAt(i, _m.compose(_p, _q, _s));
+  }
+  BITS.m.instanceMatrix.needsUpdate = true;
+}
 
 /* ---------------- packet card */
 const cardTex = canvasTex(1024, 608, null);
@@ -731,30 +811,21 @@ function cardRepel(e) {
 }
 let lastKz = 0;
 function layersUpd() {
-  const v = S.void, on = v > .003;
-  codeP.visible = wall.visible = KEY.g.visible = on; cmpP.visible = on && S.rcpt > .001;
-  const rip = (m, t0) => { const d = clock - t0; m.uniforms.ripT.value = d < 3.5 ? d : -1; };
-  /* ripple where the packet goes through a glass layer */
-  if (S.kOn && Math.abs(S.kz - lastKz) < 4) {
-    if (lastKz > .02 && S.kz <= .02) { FX.web = clock; webGlass.material.uniforms.ripP.value.set(S.kx + 8, S.ky - .5); }
-    if (lastKz > LZ.code && S.kz <= LZ.code) { FX.code = clock; codeP.material.uniforms.ripP.value.set(S.kx + 6.4, S.ky - 1.4); }
-  }
+  /* ripple where the packet goes through the page */
+  if (S.kOn && Math.abs(S.kz - lastKz) < 4 && lastKz > .02 && S.kz <= .02) { FX.web = clock; webGlass.material.uniforms.ripP.value.set(S.kx + 8, S.ky - .5); }
   lastKz = S.kz;
-  rip(webGlass.material, FX.web); rip(codeP.material, FX.code);
-  if (!on) return;
-  _v.copy(cam.position); codeP.worldToLocal(_v);
-  codeP.material.uniforms.op.value = v * (Math.abs(_v.x) < 7.5 && Math.abs(_v.y) < 4.6 ? sstep(.5, 3.4, Math.abs(_v.z)) : 1); cmpP.material.uniforms.op.value = v; cmpP.material.uniforms.reveal.value = S.rcpt * 1.03;
-  const u = wallM.uniforms, hd = clock - FX.wall;
-  u.op.value = v; u.t.value = clock; u.deny.value = S.deny; u.hitT.value = hd < 9 ? hd : -1;
-  u.flk.value = S.ledFlick ? (Math.random() < .45 ? .3 : .04) : 0;
-  const kp = .62 + .38 * Math.pow(Math.sin(clock * 2.4), 2), kg = .3 + .9 * S.keyGlow;
-  KEY.coreM.color.setRGB(1, .8, .45).multiplyScalar(.6 + kg * kp * .7);
-  KEY.glowA.material.opacity = clamp(kg * kp * 1.1) * v; KEY.glowB.material.opacity = clamp(kg * kp * .55) * v;
-  KEY.rings.forEach((r, i) => { r.rotation.x = clock * (.55 + i * .41) + i; r.rotation.y = clock * (.37 + i * .29) + i * 2.1; });
-  KEY.ringM.emissiveIntensity = .15 + kg * kp * .7; KEY.lamp.intensity = kg * kp * 3 * v;
+  const dw = clock - FX.web; webGlass.material.uniforms.ripT.value = dw < 3.5 ? dw : -1;
+  shield.visible = S.void > .003; t403.visible = S.s403 > .003; cmpP.visible = S.rcpt > .001;
+  if (shield.visible) {
+    const u = shieldM.uniforms, hd = clock - FX.wall;
+    u.op.value = S.void; u.t.value = clock; u.deny.value = S.deny; u.hitT.value = hd < 12 ? hd : -1;
+    u.flk.value = S.flk ? (Math.random() < .4 ? .5 : .06) * S.flk : 0;
+  }
+  t403M.uniforms.op.value = S.s403; t403M.uniforms.t.value = clock;
+  cmpM.uniforms.op.value = clamp(S.rcpt * 4); cmpM.uniforms.reveal.value = S.rcpt * 1.03;
 }
 
-/* ---------------- key bits: 16 x 16 tiles, white = 0, black = 1 */
+/* ---------------- key bits: 16 x 16 tiles, dark = 0, lit = 1 */
 const TN = 256, PICK = 119;
 const tileG = new THREE.Group(); room.add(tileG);
 const tileMat = new THREE.MeshStandardMaterial({ roughness: .42, metalness: 0 });
@@ -762,7 +833,8 @@ tileMat.onBeforeCompile = sh => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFz; varying vec2 vTu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFz = normal.z; vTu = uv;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFz; varying vec2 vTu;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',
     'vec2 te = min(vTu, 1. - vTu); float ed = smoothstep(.035, .09, min(te.x, te.y));\n' +
-    'vec4 diffuseColor = vec4( vFz > .5 ? mix(vec3(.38), vec3(.9), ed) : (vFz < -.5 ? mix(vec3(.11), vec3(.025), ed) : vec3(.35)), opacity );');
+    'vec4 diffuseColor = vec4( vFz > .5 ? mix(vec3(.22), vec3(.055), ed) : (vFz < -.5 ? mix(vec3(.5, .3, .12), vec3(1., .62, .3), ed) : vec3(.12)), opacity );')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vFz < -.5) totalEmissiveRadiance += vec3(1., .5, .16) * .6 * ed;');
 };
 const tileM = new THREE.InstancedMesh(node(GLB.parts, 'Tile').geometry, tileMat, TN); tileM.castShadow = true; tileG.add(tileM);
 const tileA = new Float32Array(TN), tileB = new Uint8Array(TN);
@@ -1261,14 +1333,14 @@ function cosmosUpd() {
 
 /* ============================================================ state */
 const S0 = () => ({
-  cx: 0, cy: 5, cz: homeDist(), lx: 0, ly: 5, lz: 0, fov: 30, drift: 0, shk: 0, sshk: 0, pose: 'home',
-  ...rgb('#dcdcdc'), floor: 0, hum: 0, drone: 0, sizzle: 0,
-  wmax: 0, dev: 0, void: 0, deny: 0, ledFlick: 0, keyGlow: 0,
+  ...pose('pfull'), drift: 0, shk: 0, sshk: 0, pose: 'pfull',
+  ...rgb('#05070c'), floor: 0, hum: 0, drone: 0, sizzle: 0,
+  wmax: 0, dev: 0, void: 0, deny: 0, flk: 0, s403: 0, tear: 0, tearOn: 0, dk: 0,
   kOn: 0, kx: 0, ky: 0, kz: 0, krx: 0, kry: 0, krz: 0, ks: 1, rcpt: 0,
   tiles: 0, tIn: 0, gx: 8.2, gy: 5.4, gz: 4.2, gr: -.12, gs: 1, cntOn: 0, rate: 3, tRand: 0, tOut: 0,
   box: 0, pist: 0, heat: 0, dup: 0, dupOn: 0, dupOut: 0, bat: 0, batY: 0, spark: 0, arc: 0, lift: 0, slA: 1,
   Z: -1, fx: 0, fy: 0, fz: 0, cos: 0, earthSpin: 0, sunAng: 0, sunFlash: 0, pulse: 0, gridOn: 0,
-  flash: 0, cur: 0, curx: 0, cury: 0, mq: 0
+  flash: 0, cur: 0, curx: 0, cury: 0
 });
 const S = {};
 const rgb = h => { const c = new THREE.Color(h); return { bgR: c.r, bgG: c.g, bgB: c.b }; };
@@ -1276,16 +1348,19 @@ const rgb = h => { const c = new THREE.Color(h); return { bgR: c.r, bgG: c.g, bg
 /* ============================================================ camera poses */
 function homeDist() { const t = Math.tan(15 * PI / 180) * 2 * .84; return Math.max(9 / t, 16 / (t * innerWidth / innerHeight)); }
 const POSES = {          // camera xyz, target xyz, fov
-  plate: [8.6, 8.4, 19, -.6, 5, -7, 42], thru: [1.1, 5.7, -4.2, -.2, 5.0, -22, 50], send: [9.6, 7.0, -12.0, 2.3, 5.1, -22, 46],
-  server: [1.3, 5.7, -13.6, 0, 5.05, -21.8, 42], why: [24, 12.5, 9, 0, 4.6, -15, 40], code: [.9, 5.3, -1.2, 0, 5, -11, 46],
-  rcpt: [.7, 5.3, -13.4, 0, 4.95, -21.5, 42], rcpt2: [-.6, 5.6, -13.8, 0, 5.0, -21.5, 44], key: [7.6, 6.3, -15.2, 6.6, 5.4, -28.5, 27],
-  wide: [22, 11.5, 10.5, -.5, 5, -14.5, 40], tiles: [3.4, 6.9, -11.9, -1.3, 5.1, -19.6, 50],
+  torn: [2.6, 6.4, 37, 0, 4.6, 0, 30], plate: [8.6, 8.4, 19, -.6, 5, -7, 42], thru: [1.1, 5.7, -4.2, -.2, 5.0, -22, 50],
+  server: [1.3, 5.7, -13.6, 0, 5.05, -21.8, 42], rcpt: [.7, 5.3, -13.4, 0, 4.95, -21.5, 42], rcpt2: [-.6, 5.6, -13.8, 0, 5.0, -21.5, 44],
+  tiles: [3.4, 6.9, -11.9, -1.3, 5.1, -19.6, 50],
   eq: [4.8, 11.6, 23.5, 1.4, 4.4, .6, 34], dup: [1.0, 27, 33, 5.6, 2.4, 2.2, 50]
 };
 function pose(n) {
   const a = innerWidth / innerHeight, d0 = homeDist();
   if (n === 'home') return { cx: 0, cy: 5, cz: d0, lx: 0, ly: 5, lz: 0, fov: 30 };
   if (n === 'cos') return { cx: 0, cy: 5.5, cz: d0, lx: 0, ly: 3.3, lz: 0, fov: 30 };
+  if (n === 'pfull') {       // the deck fills the window edge to edge (cover), centred
+    const t = Math.tan(15 * PI / 180) * 2, d = Math.min(9 / t, 16 / (t * a)) * .996;
+    return { cx: 0, cy: 5, cz: d, lx: 0, ly: 5, lz: 0, fov: 30 };
+  }
   if (n === 'full') {        // the page fills the window; anchored to its top so the browser bar stays in view
     const t = Math.tan(15 * PI / 180) * 2, d = Math.min(9 / t, 16 / (t * a)), y = 9.5 - t * d / 2, x = Math.max(0, 8 - t * d * a / 2);   // narrower screens crop the left, never the devtools
     return { cx: x, cy: y, cz: d, lx: x, ly: y, lz: 0, fov: 30 };
@@ -1318,22 +1393,19 @@ function scr(w) { _v.copy(w).project(cam); return { x: (_v.x * .5 + .5) * innerW
 const roomW = v => room.localToWorld(v.clone());
 const elPt = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(); return { curx: r.left + r.width * fx, cury: r.top + r.height * fy }; };
 const A = {
-  site: { w: [4.83, 3.0, .05], al: 'c', lt: 1 }, send: { w: [1.2, 7.9, LZ.wall + .3], al: 'c' }, s403: { w: [0, 7.15, LZ.wall + .3], al: 'c' },
-  why: { w: [0, 12.4, -11], al: 'c' }, code: { w: [0, 2.25, LZ.code + .05], al: 'c' },
-  rcpt: { w: [0, 1.95, LZ.wall + .5], al: 'c' }, rcpt2: { w: [0, 1.95, LZ.wall + .5], al: 'c' }, key: { w: [LZ.keyX, 7.9, LZ.key], al: 'c' },
-  wide: { w: [0, 13.2, -11], al: 'c' }, tiles: { w: [-2.4, 8.55, -19.4], al: 'c' }
+  ppt: { w: [0, 1.3, .05], al: 'c' }, torn: { w: [0, .05, .05], al: 'c' }, site: { w: [4.83, 3.0, .05], al: 'c', lt: 1 },
+  s403: { w: [0, 2.75, LZ.wall + .3], al: 'c' }, rcpt: { w: [0, 2.55, LZ.wall + .5], al: 'c' }, tiles: { w: [-2.4, 8.55, -19.4], al: 'c' }, dup: { w: [8.3, -2.6, 7.5], al: 'c' }
 };
 function say(str, anchor, t0) { at(t0, () => { if (!CAP.tb.raw) CAP.snap = true; CAP.a = anchor; }); return edit(CAP.tb, str, t0 + .02); }
-const CUR = { el: $('#cur'), mode: 'ar' }, MQ = { el: $('#mq'), x0: 0, y0: 0, deny: 0, edge: 0 };
+const CUR = { el: $('#cur'), mode: 'ar' };
 const LET = [];
 function scatterHex() {
   if (TL.instant) return;
-  const kp = scr(roomW(KEYROOM));
   const a = scr(cmpWorld(0, 500)), b = scr(cmpWorld(CMP.W, 500)), fs = Math.abs(b.x - a.x) / CMP.W * CMP.fs;
   for (let line = 0; line < 2; line++) for (let k = 0; k < 32; k++) {
     const i = line * 32 + k, p = scr(cmpWorld(CMP.x0 + (k + (k >> 3) * .6) * CMP.cw + CMP.cw / 2, CMP.yNew[line] - CMP.fs * .36));
     const el = document.createElement('span'); el.className = 'let'; el.textContent = SIG_NEW[i]; el.style.fontSize = fs.toFixed(1) + 'px'; hud.appendChild(el);
-    LET.push({ el, x0: p.x, y0: p.y, x: p.x, y: p.y, tx: kp.x + (Math.random() - .5) * 60, ty: kp.y + (Math.random() - .5) * 30, t: -i * .012 - Math.random() * .05, vx: 0, vy: 0, sw: 0 });
+    LET.push({ el, x0: p.x, y0: p.y, x: p.x, y: p.y, tx: p.x + (Math.random() - .5) * 460, ty: p.y - 70 - Math.random() * 150, t: -i * .012 - Math.random() * .05, vx: 0, vy: 0, sw: 0 });
   }
   AU.whoosh(1.2, 300, 1800, .1);
 }
@@ -1357,32 +1429,45 @@ function letUpd(dt) {
 function clearLet() { for (const L of LET) L.el.remove(); LET.length = 0; }
 
 /* ============================================================ beats */
-const OBF = "var _0x3f2a=['\\x73\\x63\\x6f\\x72\\x65','\\x63\\x68\\x65\\x63\\x6b'];(function(_0x1b,_0x2c){var _0x4d=function(_0x5e){while(--_0x5e){_0x1b['push'](_0x1b['shift']());}};_0x4d(++_0x2c);}(_0x3f2a,0x1a3));var _0x4e=function(_0x6f){return _0x6f[_0x3f2a[0x1]]*0x7%0xd===0x4;};";
-const CLEAR = 'function check(p) {\n  // 점수 * 7 을 13 으로 나눈 나머지가 4\n  return p.score * 7 % 13 === 4;\n}';
-function scramble(p) {
-  const r = rng(77), pool = '_0x3f2a[]\\();=,.+*%';
-  let s = '';
-  for (let i = 0; i < CLEAR.length; i++) { const c = CLEAR[i], th = .12 + .78 * (i / CLEAR.length) + r() * .08; s += (c === '\n' || c === ' ' || p >= th) ? c : pool[(Math.random() * pool.length) | 0]; }
-  CODE.text = s; redraw(codeTex);
-}
-function codeReset() { CODE.text = OBF; CODE.hl = 0; redraw(codeTex); }
 const beats = [], B = f => beats.push(f);
+/* the deck's own slide change: a cheap left-to-right wipe */
+function pptGo(n, t0 = 0, d = .6) {
+  at(t0, () => { AU.click(); AU.whoosh(.45, 1600, 4200, .035); const p = PPT.pages[n]; p.classList.add('on'); p.style.zIndex = 3; p.style.clipPath = 'inset(0 100% 0 0)'; });
+  twf(d, t0, E.lin, e => { PPT.pages[n].style.clipPath = `inset(0 ${(100 - 100 * e).toFixed(2)}% 0 0)`; });
+  at(t0 + d + .01, () => pptShow(n));
+}
 
-B(() => {});                                                     // 0  boring title slide
-B(() => {                                                        // 1  the club's hall of fame, then the browser takes the whole screen
-  at(0, () => AU.click());
-  edit(T.sub, '', .15, { hold: .1 });
-  at(.9, () => { T.ttl.show(true); AU.sel(); });
-  at(1.08, () => T.ttl.hl(true));
-  at(1.32, () => { layout('content'); AU.snap(); });
-  const e = edit(T.ttl, '내 기록은 5위다.', 1.55, { noSel: true });
-  at(e + .05, () => { vis(webEl, true); boardDraw(true); FR.a.show(webEl); AU.sel(); AU.pop(2); });
-  at(e + .9, () => FR.a.hide());
-  at(e + 1.5, () => AU.whoosh(.9, 260, 1300, .06));
-  tw(S, { wmax: 1 }, 1.5, e + 1.5, E.io);
-  camTo('full', 1.5, e + 1.5, E.io);
+B(() => {});                                                     // 0  the school deck, edge to edge
+B(() => pptGo(1, .05));                                          // 1  a wall of theory
+B(() => {                                                        // 2  a flat straight-line chart
+  pptGo(2, .05);
+  at(.1, () => chartSet(0));
+  twf(1.4, .8, E.io, chartSet);
+  for (let k = 0; k < 5; k++) at(.8 + k * .35, () => AU.tick());
 });
-B(() => {                                                        // 2  devtools docks in from the right
+B(() => {                                                        // 3  the slide tears; behind it, the dark and the club's site
+  say('이론은 이쯤 하고', A.ppt, .15);
+  const t = 1.9;
+  at(t, () => { tearMake(); pptVis(false); ghost(true); vis(webEl, true); boardDraw(true); Object.assign(S, { tearOn: 1, tear: 0 }); S.shk = .7; AU.rip(); bitsBurst(); });
+  tw(S, { tear: .05 }, .22, t, E.o);
+  tw(S, { tear: 1 }, 2.4, t + .25, E.i2);
+  tw(S, { dk: 1 }, 1.2, t);
+  camTo('torn', 2.1, t + .1, E.o);
+  tw(S, { hum: .35 }, 2, t + .5);
+  at(t + 2.8, () => { S.tearOn = 0; tearClear(); });
+  say('직접 뚫어볼게요', A.torn, t + 2.0);
+});
+B(() => {                                                        // 4  the hall of fame fills the screen
+  edit(CAP.tb, '', 0, { hold: .05 });
+  at(.1, () => { AU.click(); FR.a.show(webEl); AU.sel(); });
+  at(.75, () => FR.a.hide());
+  at(.8, () => AU.whoosh(.9, 260, 1300, .06));
+  tw(S, { wmax: 1 }, 1.5, .8, E.io);
+  camTo('full', 1.5, .8, E.io);
+  say('제 기록은 5위', A.site, 2.4);
+});
+B(() => {                                                        // 5  devtools docks in from the right
+  edit(CAP.tb, '', 0, { hold: .05 });
   at(0, () => AU.click());
   tw(S, { dev: 1 }, .75, .05, E.io);
   tw(S, () => ({ ...elPt(devEl, .5, .8), cur: 0 }), 0, .85);
@@ -1399,9 +1484,9 @@ B(() => {                                                        // 2  devtools 
   twf(.9, t + .05, E.o, e => { ME.s = lerp(24850, 999999, e); ME.sc.innerHTML = scoreHTML(ME.s); });
   at(t + 1.0, () => { boardDraw(TL.instant); AU.whoosh(.6, 500, 2200, .07); });
   at(t + 2.2, () => ME.el.classList.remove('flash'));
-  say('점수를 999,999로 바꿨다.', A.site, t + 1.5);
+  say('점수를 999,999로', A.site, t + 1.5);
 });
-B(() => {                                                        // 3  save: the page turns to glass and the packet dives through the layers
+B(() => {                                                        // 6  save: the packet dives into the dark and the server's check throws it back
   edit(CAP.tb, '', 0, { hold: .05 });
   const t = cIn(3, 'save(me)', .1);
   at(t, () => { AU.click(); Object.assign(S, { kOn: 1, kx: CARD0.x, ky: CARD0.y, kz: CARD0.z, krx: 0, kry: 0, krz: 0, ks: .3 }); lastKz = CARD0.z; stampCard(false); AU.pop(4); });
@@ -1410,141 +1495,110 @@ B(() => {                                                        // 3  save: the
   tw(S, { void: 1 }, 1.7, t + .35, E.io);
   tw(S, { hum: .8, drift: .5 }, 2.2, t + .5);
   at(t + .4, () => AU.whoosh(1.4, 180, 900, .06));
-  camPath(['plate', 'thru', 'send'], 4.8, t + .35, E.io);
+  camPath(['plate', 'thru', 'server'], 4.6, t + .35, E.io);
   twf(3.3, t + .9, E.sine, cardFlight);
   at(t + 2.0, () => AU.whoosh(1.6, 300, 2600, .12));
-  at(t + 4.2, () => { if (!TL.instant) FX.wall = clock; AU.thud(.42); S.shk = .35; });
-  say('서버로 보냈다.', A.send, t + 4.9);
+  const h = t + 4.2;
+  at(h, () => { if (!TL.instant) FX.wall = clock; AU.thud(.42); AU.deny(); stampCard(true); S.shk = .45; });
+  tw(S, { deny: 1 }, .25, h, E.o);
+  tw(S, { s403: 1 }, .7, h + .15, E.o);
+  cOut(3, 'POST /api/score 403 (Forbidden)', h + .05, true);
+  tw(S, { ks: 1.1 }, .08, h, E.o); tw(S, { ks: 1 }, .3, h + .08, E.o);
+  say('보내자마자 403', A.s403, h + 1.0);
+  at(h + 2.3, () => AU.whoosh(.7, 900, 260, .07));
+  twf(1.7, h + 2.3, E.lin, cardRepel);
+  at(h + 4.0, () => { S.kOn = 0; });
+  tw(S, { deny: .3 }, 1.6, h + 2.4);
 });
-B(() => {                                                        // 4
-  at(0, () => { AU.deny(); stampCard(true); S.shk = .5; if (!TL.instant) FX.wall = clock; });
-  tw(S, { deny: 1 }, .25, 0, E.o);
-  cOut(3, 'POST /api/score 403 (Forbidden)', .05, true);
-  tw(S, { ks: 1.1 }, .08, 0, E.o); tw(S, { ks: 1 }, .3, .08, E.o);
-  camTo('server', 2.0, .15);
-  say('403. 막혔다.', A.s403, .8);
-  at(2.5, () => AU.whoosh(.7, 900, 260, .07));
-  twf(1.7, 2.5, E.lin, cardRepel);
-  at(4.2, () => { S.kOn = 0; });
-  tw(S, { deny: .3 }, 1.6, 2.6);
-});
-B(() => {                                                        // 5  the layers seen from the side
-  camTo('why', 3.4, 0, E.sine);
-  tw(S, { deny: 0 }, 1.6, .3);
-  say('왜?', A.why, .6);
-});
-B(() => {                                                        // 6  the client code is readable
-  camTo('code', 2.5, .1);
-  at(2.0, () => { CODE.hl = 1; redraw(codeTex); AU.sel(); });
-  at(2.4, () => AU.key());
-  twf(1.15, 2.5, E.lin, p => scramble(p));
-  at(2.55, () => { CODE.hl = 0; redraw(codeTex); AU.whoosh(.9, 1500, 4000, .05); });
-  say('숨긴 규칙은 읽으면 그만이다.', A.code, 3.8);
-});
-B(() => {                                                        // 7
+B(() => {                                                        // 7  the two signatures, side by side
+  edit(CAP.tb, '', 0, { hold: .05 });
   camTo('rcpt', 2.3, 0);
+  tw(S, { s403: 0, deny: 0 }, .9, .1);
   tw(S, { drift: .8, hum: 1 }, 1.5);
   at(1.3, () => AU.print(1.9));
   tw(S, { rcpt: 1 }, 1.9, 1.3, E.lin);
-  say('서명이 안 맞았다.', A.rcpt, 3.3);
+  say('키 없이는 서명을 못 만들어요', A.rcpt, 3.3);
 });
-B(() => {                                                        // 8
-  camTo('key', 2.1, 0);
-  tw(S, { keyGlow: 1 }, 1.4, .7);
-  at(.8, () => AU.glow());
-  say('서명은 서버 키로 만든다.', A.key, 1.7);
-});
-B(() => {                                                        // 9  try to grab the key from the page
-  camTo('wide', 2.4, 0);
-  const from = slideToRoom(1500, 400, 0), cross = from.clone().lerp(KEYROOM, (LZ.wall - from.z) / (KEYROOM.z - from.z));
-  at(2.55, () => { const a = scr(roomW(from)); Object.assign(S, { curx: a.x, cury: a.y, cur: 0, mq: 0 }); MQ.x0 = a.x; MQ.y0 = a.y; MQ.deny = 0; CUR.mode = 'ar'; MQ.edge = scr(roomW(cross)).x; });
-  tw(S, { cur: 1 }, .2, 2.56);
-  at(2.8, () => { S.mq = 1; AU.click(); });
-  twf(1.2, 2.82, E.io, p => {
-    const b = scr(roomW(KEYROOM)); S.curx = lerp(MQ.x0, b.x, p); S.cury = lerp(MQ.y0, b.y, p);
-    if (!MQ.deny && S.curx > MQ.edge + 6) { MQ.deny = 1; CUR.mode = 'no'; AU.bonk(); S.shk = .15; if (!TL.instant) FX.wall = clock; }
-  });
-  at(4.3, () => { S.mq = 0; });
-  tw(S, { cur: 0 }, .35, 4.4);
-  say('키는 서버에만 있다.', A.wide, 4.25);
-});
-B(() => {                                                        // 10
+B(() => {                                                        // 8  and the hash does not run backwards
   camTo('rcpt2', 2.0, 0);
-  at(2.1, () => scatterHex());
-  say('해시는 거꾸로 안 풀린다.', A.rcpt2, 2.7);
+  at(.6, () => scatterHex());
+  say('해시는 거꾸로도 안 풀리고', A.rcpt, 1.4);
 });
-B(() => {                                                        // 11  try every key against the wall
+B(() => {                                                        // 9  what is left: try every key
+  edit(CAP.tb, '', 0, { hold: .05 });
   camTo('tiles', 2.4, 0);
   tw(S, { rcpt: 0 }, .5, .2, E.lin);
   at(.25, () => { Object.assign(S, { tiles: 1, tIn: 0, tOut: 0, gx: -2.4, gy: 5.3, gz: -19.4, gr: .5, gs: .78 }); CNT = 0; tileB.fill(0); tileA.fill(0); });
   tw(S, { tIn: 1.2 }, 1.2, .8, E.lin);
   for (let k = 0; k < 9; k++) at(.85 + k * .12, () => AU.tick());
-  at(2.1, () => { Object.assign(S, { cntOn: 1, rate: 3, ledFlick: 1 }); });
+  at(2.1, () => { Object.assign(S, { cntOn: 1, rate: 3, flk: 1 }); });
   tw(S, { rate: 3e6 }, 8, 2.1, E.i);
-  say('남은 건 다 넣어보기.', A.tiles, 2.3);
+  say('남은 방법은 전부 넣어보기', A.tiles, 2.3);
 });
-B(() => {                                                        // 12  back out through the glass: the page is a slide again
+B(() => {                                                        // 10  back out: only the equations stay, floating in the dark
   edit(CAP.tb, '', 0, { hold: .1 });
   camTo('eq', 2.8, .2);
   tw(S, { drift: .45, hum: .3 }, 2, .2);
-  at(.35, () => { S.cntOn = 0; S.ledFlick = 0; });
+  at(.35, () => { S.cntOn = 0; S.flk = 0; });
   tw(S, { tRand: 1 }, .6, .35);
   tw(S, { gx: 5.1, gy: 4.6, gz: 4.9, gr: -.3, gs: .92 }, 2.8, .2, E.io);
   at(.4, () => { vis(webEl, false); Object.assign(S, { wmax: 0, dev: 0 }); });
-  tw(S, { void: 0, floor: .13 }, 1.7, 1.1);
-  const t = edit(T.ttl, '*n*비트면 2^(*n*)가지.', 2.6);
+  tw(S, { void: 0, floor: .13, deny: 0 }, 1.7, 1.1);
+  const t = edit(T.ttl, '*n*비트면 경우의 수는 2^(*n*)', 2.6);
   edit(T.eq, '*W* = 2^(*n*)', t - .1);
 });
-B(() => {                                                        // 13
+B(() => {                                                        // 11
   tw(S, { tRand: 0 }, 1.6, .4);
-  let t = edit(T.ttl, '경우의 수로 엔트로피를 잰다.', .2);
+  let t = edit(T.ttl, '경우의 수가 곧 엔트로피', .2);
   t = edit(T.eq, '*S* = *k*_(B) ln *W*', t - .1);
   edit(T.eqs, '*k*_(B) = 1.380649 × 10^(−23) J/K', t - .2);
 });
-B(() => {                                                        // 14
+B(() => {                                                        // 12
   tw(S, { tOut: 1 }, 1.3, .1, E.io);
   at(1.2, () => { S.box = .001; boxInit(); AU.pop(3); });
   tw(S, { box: 1 }, .6, 1.2, E.lin);
   at(1.5, () => { S.tiles = 0; });
-  const t = edit(T.ttl, '비트 하나는 칸이 둘인 상자.', .3);
+  const t = edit(T.ttl, '비트 하나 = 칸 두 개짜리 상자', .3);
   edit(T.eqs, '', t - .6, { hold: .05 });
   edit(T.eq, '*W* = 2', t - .1);
 });
-B(() => {                                                        // 15
+B(() => {                                                        // 13
   at(.25, () => AU.piston(1.2));
   tw(S, { pist: 1 }, 1.2, .25, E.io);
-  const t = edit(T.ttl, '틀린 키는 지워야 한다.', .3);
+  const t = edit(T.ttl, '틀린 키는 지워야 하는데', .3);
   edit(T.eq, '*W* = 2 → 1', t - .1);
 });
-B(() => {                                                        // 16
+B(() => {                                                        // 14
   at(.2, () => AU.piston(2.1));
   tw(S, { pist: 2 }, 2.1, .2, E.io);
   at(.9, () => { AU.heat(2.8); heatBurst(1); });
   at(1.6, () => heatBurst(.8)); at(2.3, () => heatBurst(.6));
   tw(S, { heat: 1 }, 1.2, .6); tw(S, { heat: .2 }, 2.4, 2.5);
-  tw(S, rgb('#e4d7cc'), 1.2, .7); tw(S, rgb('#dcdcdc'), 3, 2.7);
-  let t = edit(T.ttl, '지우면 열이 난다.', .3);
+  tw(S, rgb('#1e0e07'), 1.2, .7); tw(S, rgb('#05070c'), 3, 2.7);
+  let t = edit(T.ttl, '지우는 순간 열이 나요', .3);
   t = edit(T.eq, '*E* = *k*_(B)*T* ln 2', t - .1);
   edit(T.eqs, '란다우어 원리, 1961', t - .2);
 });
-B(() => {                                                        // 17
+B(() => {                                                        // 15
   tw(S, { pist: 1 }, .5, .3, E.io); tw(S, { pist: 2 }, .9, 1.0, E.io);
   at(1.4, () => { heatBurst(.32); AU.heatS(); });
-  let t = edit(T.ttl, '상온에서는 아주 작다.', .2);
+  let t = edit(T.ttl, '상온에선 아주 작은 값', .2);
   t = edit(T.eq, '*E* ≈ 2.87 × 10^(−21) J', t - .1);
   edit(T.eqs, '*T* = 300 K', t - .2);
 });
-B(() => {                                                        // 18
+B(() => {                                                        // 16
   tw(S, { box: 0 }, .45, .2, E.i);
   at(.65, () => { S.dupOn = 1; S.dup = 0; S.dupOut = 0; dupLastG = 0; });
   tw(S, { dup: 13 }, 4.4, .65, E.i2);
   camTo('dup', 4.6, .4, E.io);
-  let t = edit(T.ttl, '근데 2^(*n*)번 지워야 한다.', .2);
-  t = edit(T.eq, '*E*_(min) = 2^(*n*) · *k*_(B)*T* ln 2', t - .1);
+  edit(T.ttl, '', 0, { hold: .05 });
+  let t = edit(T.eq, '*E*_(min) = 2^(*n*) · *k*_(B)*T* ln 2', .2);
   edit(T.eqs, '', t - .3, { hold: .05 });
+  say('근데 이걸 2^(*n*)번', A.dup, 1.2);
 });
-B(() => {                                                        // 19  64 bits
+B(() => {                                                        // 17  64 bits
   tw(S, { dupOut: 1 }, .7, 0, E.i);
+  edit(CAP.tb, '', 0, { hold: .05 });
   at(.75, () => { S.dupOn = 0; });
   at(.3, () => { Object.assign(S, { bat: 1, batY: 6, cos: 1 }); });
   tw(S, { slA: 0 }, .9, .4);
@@ -1557,11 +1611,11 @@ B(() => {                                                        // 19  64 bits
   tw(S, { arc: .55 }, .6, 2.9);
   let t = edit(COS.b, '64비트', 3.4);
   t = edit(COS.e, '5.30 × 10^(−2) J', t - .15);
-  t = edit(COS.c, '건전지 하나도 안 된다.', t - .15);
+  t = edit(COS.c, '건전지 하나도 안 되는 양', t - .15);
   at(t - .9, () => { S.spark = 1; AU.spark(); });
   tw(S, { spark: 0 }, .7, t - .8, E.o);
 });
-B(() => {                                                        // 20  128 bits
+B(() => {                                                        // 18  128 bits
   tw(S, { arc: 0 }, .4, 0);
   zoom(PATH.toEarth, 6.8, 0, E.io);
   swoop(6.8, 0, 1, 0);
@@ -1570,17 +1624,17 @@ B(() => {                                                        // 20  128 bits
   tw(S, { earthSpin: PI }, 3.2, 6.2, E.io);
   let t = edit(COS.b, '128비트', 5.0);
   t = edit(COS.e, '9.77 × 10^(17) J', t - .15);
-  edit(COS.c, '인류가 반나절 쓰는 양.', t - .15);
+  edit(COS.c, '인류가 반나절 쓰는 양', t - .15);
 });
-B(() => {                                                        // 21  ~137 bits
+B(() => {                                                        // 19  ~137 bits
   tw(S, { sunAng: TAU, earthSpin: PI + 8 * TAU }, 4.8, .2, E.io);
   swoop(4.8, .2, .22, 0);
   at(.2, () => AU.whoosh(3.5, 200, 900, .05));
   let t = edit(COS.b, '약 137비트', .4);
   t = edit(COS.e, '6.0 × 10^(20) J', t - .15);
-  edit(COS.c, '지구 전체가 1년 쓰는 양.', t - .15);
+  edit(COS.c, '지구 전체가 1년 쓰는 양', t - .15);
 });
-B(() => {                                                        // 22  ~157 bits
+B(() => {                                                        // 20  ~157 bits
   zoom(PATH.toSun, 7.0, 0, E.io);
   swoop(7.0, 0, 1, 0);
   at(.1, () => AU.swell(6.6));
@@ -1590,17 +1644,17 @@ B(() => {                                                        // 22  ~157 bit
   at(8.15, () => { S.pulse = 0; });
   let t = edit(COS.b, '약 157비트', 5.2);
   t = edit(COS.e, '3.83 × 10^(26) J', t - .15);
-  edit(COS.c, '태양이 1초 동안 내는 양.', t - .15);
+  edit(COS.c, '태양이 1초 동안 내는 양', t - .15);
 });
-B(() => {                                                        // 23  ~225 bits
+B(() => {                                                        // 21  ~225 bits
   at(.4, () => AU.boom());
   tw(S, { sunFlash: 1, flash: .85 }, .35, .4, E.o);
   tw(S, { sunFlash: 0, flash: 0 }, 2.3, .78, E.o);
   let t = edit(COS.b, '약 225비트', 1.7);
   t = edit(COS.e, '1.79 × 10^(47) J', t - .15);
-  edit(COS.c, '태양 질량 전부, *E* = *mc*^(2).', t - .15);
+  edit(COS.c, '태양 질량 전부, *E* = *mc*^(2)', t - .15);
 });
-B(() => {                                                        // 24  256 bits
+B(() => {                                                        // 22  256 bits
   at(0, () => { S.gridOn = 1; });
   zoom(PATH.toGrid, 9.2, 0, E.io);
   swoop(9.2, 0, .8, .55);
@@ -1608,12 +1662,12 @@ B(() => {                                                        // 24  256 bits
   at(3.2, () => AU.choir(8.6));
   let t = edit(COS.b, '256비트', 7.2);
   t = edit(COS.e, '3.32 × 10^(56) J', t - .15);
-  edit(COS.c, '태양 18억 6천만 개.', t - .15);
+  edit(COS.c, '태양 18억 6천만 개', t - .15);
 });
-B(() => {                                                        // 25
-  edit(COS.c, '그래서 256비트는 안 뚫린다.', .2);
+B(() => {                                                        // 23
+  edit(COS.c, '그래서 256비트는 못 뚫어요', .2);
 });
-B(() => {                                                        // 26  back to the slide
+B(() => {                                                        // 24  back down; the torn deck finds itself again and fills the screen
   edit(COS.c, '', 0, { hold: .05 }); edit(COS.e, '', .12, { hold: .05 }); edit(COS.b, '', .24, { hold: .05 });
   zoom(PATH.home, 8.0, .9, E.io);
   swoop(8.0, .9, .7, 0);
@@ -1621,26 +1675,27 @@ B(() => {                                                        // 26  back to 
   tw(S, { drone: 0 }, 4.5, 3.2);
   at(1.0, () => AU.swell(7));
   at(3.4, () => resetWorldForEnd());
-  camTo('home', 2.2, 7.0, E.io);
+  camTo('torn', 2.2, 7.0, E.io);
   tw(S, { drift: 0, floor: 0 }, 1.3, 7.0);
-  at(8.95, () => { Object.assign(S, { cos: 0, gridOn: 0 }); AU.land(); });
-  edit(T.ttl, '점수는 직접 따자.', 9.3);
+  at(8.95, () => { Object.assign(S, { cos: 0, gridOn: 0 }); });
+  at(8.3, () => AU.whoosh(1.3, 200, 1500, .1));
+  tw(S, { tear: 0 }, 1.7, 8.3, E.o2);
+  at(10.0, () => { tearClear(); S.tearOn = 0; pptVis(true); ghost(false); AU.thud(.3); AU.land(); S.shk = .25; });
+  tw(S, { dk: 0, hum: 0 }, .8, 10.0);
+  camTo('pfull', 1.5, 10.15, E.io);
+  edit(T.pend, '점수는 직접 따는 걸로', 11.8);
 });
-B(() => {                                                        // 27  thanks
-  at(.25, () => { FR.a.show(webEl); T.ttl.show(true); AU.sel(); });
-  at(.45, () => { T.ttl.hl(true); webEl.classList.add('hlb'); });
-  at(.85, () => { AU.back(); vis(webEl, false); webEl.classList.remove('hlb'); FR.a.hide(); T.ttl.hl(false); T.ttl.raw = ''; T.ttl.draw([], { n: 0 }, true); });
-  at(1.2, () => { layout('title'); pgEl.textContent = '2'; AU.snap(); });
-  edit(T.ttl, '감사합니다.', 1.4, { noSel: true, hold: .8 });
-  tw(S, { hum: 0 }, 2, 0);
+B(() => {                                                        // 25  thanks
+  pptGo(4, .3, .7);
 });
 
 function resetWorldForEnd() {
   S.slA = 1;
-  layout('content'); T.ttl.set(''); T.eq.set(''); T.eqs.set(''); T.sub.set('');
-  vis(webEl, true); boardReset(); conReset(); codeReset(); clearHeat();
-  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, ledFlick: 0, keyGlow: 0, cntOn: 0 });
+  layout('content'); T.ttl.set(''); T.eq.set(''); T.eqs.set(''); T.sub.set(''); T.pend.set('');
+  vis(webEl, false); boardReset(); conReset(); clearHeat();
+  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, s403: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, flk: 0, cntOn: 0 });
   stampCard(false);
+  pptShow(3); tearMake(); Object.assign(S, { tear: 1, tearOn: 1 });
 }
 
 /* ============================================================ reset & navigation */
@@ -1654,13 +1709,14 @@ function webApply() {           // browser window: inside the slide (0) or filli
 function resetAll() {
   TL.items.length = 0; TL.tw.length = 0; TL.t = 0; TL.now = 0;
   Object.assign(S, S0());
-  layout('title'); T.ttl.set('암호학적 무결성의 물리적 한계'); T.sub.set('2026. 12.'); T.eq.set(''); T.eqs.set('');
+  layout('content'); T.ttl.set(''); T.sub.set(''); T.eq.set(''); T.eqs.set(''); T.pend.set('');
   vis(webEl, false); webEl.classList.remove('hlb');
-  boardReset(); conReset(); codeReset(); pgEl.textContent = '1'; FX.web = FX.code = FX.wall = -1e9; webLast = '';
+  boardReset(); conReset(); pgEl.textContent = '1'; FX.web = FX.wall = -1e9; webLast = '';
+  tearClear(); pptVis(true); ghost(false); pptShow(0); chartSet(0); BITS.m.visible = false;
   ALLTB.forEach(t => { t.show(false); t.hl(false); }); FR.a.hide();
   CAP.tb.set(''); CAP.a = null; COS.b.set(''); COS.e.set(''); COS.c.set('');
   clearLet(); clearHeat(); stampCard(false);
-  CNT = 0; tileB.fill(0); tileA.fill(0); dupLastG = -1; CUR.mode = 'ar'; MQ.deny = 0;
+  CNT = 0; tileB.fill(0); tileA.fill(0); dupLastG = -1; CUR.mode = 'ar';
 }
 let cur = 0, started = false;
 function play(i) { flush(); TL.items.length = 0; TL.tw.length = 0; TL.t = 0; TL.now = 0; cur = i; beats[i](); mark(); }
@@ -1698,21 +1754,20 @@ function resize() {
 addEventListener('resize', resize);
 const bgCol = new THREE.Color(), darkC = new THREE.Color(0, 0, 0);
 let lastBg = '', clock = 0, last = performance.now();
-const voidC = new THREE.Color(0x05070c);
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
   stepTL(dt);
   /* sims */
-  tilesUpd(dt); boxUpd(dt); heatUpd(dt); dupUpd(); batUpd(); letUpd(dt); webApply();
+  tilesUpd(dt); boxUpd(dt); heatUpd(dt); dupUpd(); batUpd(); letUpd(dt); webApply(); tearUpd(); bitsUpd(dt);
   S.shk *= Math.exp(-dt * 6); S.sshk *= Math.exp(-dt * 7);
   /* card */
   card.visible = S.kOn > 0; card.position.set(S.kx, S.ky, S.kz); card.rotation.set(S.krx, S.kry, S.krz); card.scale.setScalar(S.ks);
-  /* glass layers, HMAC wall, key */
+  /* glass page, the HMAC check */
   layersUpd();
   scene.environmentIntensity = .85 * (1 - .45 * S.void);
   matMat.uniforms.op.value = clamp(S.floor / .13);
-  dust.material.uniforms.op.value = Math.max(clamp(S.floor / .13), S.void * .85) * (1 - sstep(-.6, .3, S.Z)); dust.material.uniforms.t.value = clock;
+  dust.material.uniforms.op.value = Math.max(S.dk * .8, S.void * .85) * (1 - sstep(-.6, .3, S.Z)); dust.material.uniforms.t.value = clock;
   {
     const kpx = innerHeight * R.getPixelRatio() / (2 * Math.tan(cam.fov * PI / 360)) * room.scale.x;
     dust.material.uniforms.k.value = kpx; RISE.pts.material.uniforms.k.value = kpx;
@@ -1735,12 +1790,12 @@ function frame(now) {
   _v.copy(cam.position); slideG.worldToLocal(_v);
   const thru = Math.abs(_v.x) < 9.5 && Math.abs(_v.y) < 6 ? sstep(.6, 3.4, Math.abs(_v.z)) : 1;
   const slO = Math.round(S.slA * lerp(1, .34, S.void) * thru * 1000) / 1000;
-  slideObj.visible = behind < 4 && slO > .005; occ.visible = catcher.visible = S.slA > .005 && S.void < .5;
+  slideObj.visible = behind < 4 && slO > .005 && room.visible; occ.visible = catcher.visible = S.slA > .005 && S.void < .5 && !slideEl.classList.contains('ghost');
   if (slideEl.style.opacity !== String(slO)) slideEl.style.opacity = slO;
   pgEl.style.opacity = 1 - S.wmax;
   webGlass.visible = S.void > .003; webGlass.material.uniforms.op.value = S.void * S.slA * thru;
   /* background */
-  bgCol.setRGB(S.bgR, S.bgG, S.bgB).lerp(voidC, S.void).lerp(darkC, sstep(.4, 2.4, S.Z));
+  bgCol.setRGB(S.bgR, S.bgG, S.bgB).lerp(darkC, sstep(.4, 2.4, S.Z));
   const css = '#' + bgCol.getHexString();
   if (css !== lastBg) { lastBg = css; document.documentElement.style.background = document.body.style.background = css; document.body.classList.toggle('dk', bgCol.getHSL({}).l < .4); }
   R.render(scene, cam); C3.render(scene, cam);
@@ -1758,32 +1813,26 @@ function hudUpd(dt) {
   }
   if (CAP.tb.fr.on) CAP.tb.fr.sync();
   for (const t of [COS.b, COS.e, COS.c]) if (t.fr.on) t.fr.sync();
-  /* cursor + marquee */
+  /* cursor */
   CUR.el.style.opacity = S.cur; CUR.el.classList.toggle('no', CUR.mode === 'no');
   CUR.el.style.transform = `translate(${(S.curx - 3).toFixed(1)}px,${(S.cury - 2).toFixed(1)}px)`;
-  if (S.mq > 0) {
-    let x1 = S.curx; if (MQ.deny) x1 = Math.min(x1, MQ.edge);
-    const l = Math.min(MQ.x0, x1), t = Math.min(MQ.y0, S.cury);
-    Object.assign(MQ.el.style, { display: 'block', transform: `translate(${l}px,${t}px)`, width: Math.abs(x1 - MQ.x0) + 'px', height: Math.abs(S.cury - MQ.y0) + 'px' });
-    MQ.el.classList.toggle('deny', !!MQ.deny);
-  } else MQ.el.style.display = 'none';
   $('#flash').style.opacity = S.flash;
 }
 
 /* ============================================================ boot */
 async function fontsReady() {
   try {
-    await Promise.race([Promise.all(['500 40px "IBM Plex Mono"', '400 40px "IBM Plex Mono"', '700 40px "Noto Sans KR"', '500 40px "Noto Sans KR"', '400 40px "STIX Two Text"'].map(f => document.fonts.load(f, '받은 서명계산한다름서버 1.5V AA 0123456789abcdef'))), new Promise(r => setTimeout(r, 4000))]);
+    await Promise.race([Promise.all(['500 40px "IBM Plex Mono"', '400 40px "IBM Plex Mono"', '700 40px "Noto Sans KR"', '500 40px "Noto Sans KR"', '400 40px "STIX Two Text"'].map(f => document.fonts.load(f, '받은 서명계산한서버 403 Forbidden 0123456789abcdef'))), new Promise(r => setTimeout(r, 4000))]);
   } catch (e) {}
-  [cardTex, codeTex, cmpTex, hexTex, ...BOX.labs].forEach(redraw);
+  [cardTex, cmpTex, t403Tex, ...BOX.labs].forEach(redraw);
 }
 fontsReady();
-document.fonts.addEventListener?.('loadingdone', () => [cardTex, codeTex, cmpTex, hexTex, ...BOX.labs].forEach(redraw));
+document.fonts.addEventListener?.('loadingdone', () => [cardTex, cmpTex, t403Tex, ...BOX.labs].forEach(redraw));
 resize();
 const m0 = /^#s(\d+)$/.exec(location.hash);
 const startAt = d => {
   const i = d && Number.isInteger(d.i) ? d.i : (m0 ? clamp(parseInt(m0[1], 10), 0, beats.length - 1) : 0);
-  resetAll(); Object.assign(S, pose('home'));
+  resetAll();
   if (i > 0) jump(i, false);
   document.body.classList.remove('boot');
   requestAnimationFrame(t => { last = t; frame(t); });

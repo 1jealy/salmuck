@@ -24,22 +24,6 @@ const rbox = (w, h, d, r, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, r);
 const place = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
 const merge = gs => mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g).map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }));
 
-const steelM = () => Object.assign(new THREE.MeshStandardMaterial({ color: 0x9ba1aa, roughness: .26, metalness: 1 }), { name: 'Steel' });
-
-/* ---------------------------------------------------------------- server key: a light filament sealed in a glass capsule, gyro rings */
-function key() {
-  const root = new THREE.Group(); root.name = 'Key';
-  const steel = steelM();
-  const L = 1.9, R = .34;
-  root.add(mesh('KeyGlass', new THREE.CapsuleGeometry(R, L, 12, 48), Object.assign(new THREE.MeshStandardMaterial({ color: 0xe6eef8, transparent: true, opacity: .14, roughness: .04, metalness: .1 }), { name: 'Glass' })));
-  root.add(mesh('KeyCore', new THREE.CylinderGeometry(.03, .03, L + .2, 16), Object.assign(new THREE.MeshBasicMaterial({ color: 0xffc766 }), { name: 'Core' })));
-  /* machined end caps that hold the capsule */
-  const cap = y => { const pts = [[0, 0], [.2, 0], [.36, .05], [.4, .14], [.38, .2], [.24, .26], [.12, .4], [0, .42]].map(([x, h]) => new THREE.Vector2(x, h)); const g = new THREE.LatheGeometry(pts, 48); return y > 0 ? place(g, 0, L / 2 + R - .16, 0) : place(g, 0, -(L / 2 + R - .16), 0, PI); };
-  root.add(mesh('KeyCaps', merge([cap(1), cap(-1)]), steel));
-  const gold = Object.assign(new THREE.MeshStandardMaterial({ color: 0xd9ac55, metalness: 1, roughness: .22, emissive: 0x8a5200, emissiveIntensity: .3 }), { name: 'Gold' });
-  [1.32, 1.12, .92].forEach((r, i) => root.add(mesh('Ring' + i, new THREE.TorusGeometry(r, .022, 12, 128), gold)));
-  return root;
-}
 
 /* ---------------------------------------------------------------- AA battery (50.5 mm x 14.5 mm) */
 function battery() {
@@ -142,7 +126,7 @@ async function glb(obj) {
 window.build = async () => {
   await document.fonts.ready;
   const out = {};
-  for (const [n, f] of [['key', key], ['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth]]) out[n] = await glb(await f());
+  for (const [n, f] of [['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth]]) out[n] = await glb(await f());
   return out;
 };
 window.ready = true;
