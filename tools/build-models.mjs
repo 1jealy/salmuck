@@ -16,7 +16,9 @@ const cache = path.join(here, '.cache');
 fs.mkdirSync(cache, { recursive: true });
 
 const NASA = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/';
+const HV = (layer, scale) => `https://api.helioviewer.org/v2/takeScreenshot/?date=2014-10-24T12:00:00Z&imageScale=${scale}&layers=%5BSDO,${layer},1,100%5D&x0=0&y0=0&width=2048&height=2048&display=true&watermark=false`;
 const TEX = {
+  'sun_hmi_20141024.png': HV('HMI,continuum', 1.2), 'sun_aia304_20141024.png': HV('AIA,304', 1.5),
   'earth_atmos_2048.jpg': NASA + 'earth_atmos_2048.jpg', 'earth_lights_2048.png': NASA + 'earth_lights_2048.png',
   'earth_specular_2048.jpg': NASA + 'earth_specular_2048.jpg', 'earth_clouds_1024.png': NASA + 'earth_clouds_1024.png'
 };

@@ -1,6 +1,7 @@
 /* Authors the deck's 3D models and exports them as binary glTF (.glb).
    Runs in a browser page (see build-models.mjs). Units: 1 = 10 cm.
    Texture sources, all public domain / CC0:
+     sun_*                NASA SDO (HMI continuum, AIA 304), 2014-10-24 12:00 UT, via Helioviewer.org
      earth_*              NASA Blue Marble / Black Marble via three.js examples */
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
@@ -133,6 +134,20 @@ async function earth() {
   return root;
 }
 
+/* ---------------------------------------------------------------- Sun: two real SDO images of 2014-10-24 (the big spot group AR 12192)
+   Disk = HMI continuum (visible light, grey; coloured in the page), Limb = AIA 304 (prominences off the limb).
+   userData holds where the disc sits in each image (centre and radius, in uv). */
+async function sun() {
+  const root = new THREE.Group(); root.name = 'Sun';
+  const hmi = await tex('tex/sun_hmi_20141024.png', false), aia = await tex('tex/sun_aia304_20141024.png', false);
+  for (const t of [hmi, aia]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const disk = mesh('Disk', new THREE.SphereGeometry(1, 128, 96), Object.assign(new THREE.MeshBasicMaterial({ map: hmi }), { name: 'HMI' }));
+  disk.userData = { cx: 1023.53 / 2048, cy: 1023.89 / 2048, r: 799.6 / 2048 };
+  const limb = mesh('Limb', new THREE.PlaneGeometry(2, 2), Object.assign(new THREE.MeshBasicMaterial({ map: aia }), { name: 'AIA304' }));
+  limb.userData = { cx: 1019.15 / 2048, cy: 1024.77 / 2048, r: 638.15 / 2048 };
+  root.add(disk, limb); return root;
+}
+
 const EX = new GLTFExporter();
 async function glb(obj) {
   const ab = await EX.parseAsync(obj, { binary: true, maxTextureSize: 2048 });
@@ -142,7 +157,7 @@ async function glb(obj) {
 window.build = async () => {
   await document.fonts.ready;
   const out = {};
-  for (const [n, f] of [['key', key], ['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth]]) out[n] = await glb(await f());
+  for (const [n, f] of [['key', key], ['battery', battery], ['chamber', chamber], ['parts', parts], ['earth', earth], ['sun', sun]]) out[n] = await glb(await f());
   return out;
 };
 window.ready = true;

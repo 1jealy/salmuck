@@ -157,7 +157,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* 3D models (models/*.glb, authored by tools/build-models.mjs) start loading right away */
-const GLB_NAMES = ['key', 'battery', 'chamber', 'parts', 'earth'];
+const GLB_NAMES = ['key', 'battery', 'chamber', 'parts', 'earth', 'sun'];
 const GLB_AT = JSON.parse(document.getElementById('model-urls').textContent || '{}');
 const GLB_P = Promise.all(GLB_NAMES.map(n => new GLTFLoader().loadAsync(GLB_AT[n] || `models/${n}.glb`)));
 
@@ -1046,86 +1046,56 @@ const atmoMat = new THREE.ShaderMaterial({
 });
 const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.06, 96, 48), atmoMat); earthTilt.add(atmo);
 const earthDot = addSprite(cosmos, 0x7fb2ff);
-/* the Sun as a visible-light observatory image: granulation, limb darkening, spot groups, faculae */
+/* the Sun from real SDO images of 2014-10-24 (sun.glb): HMI visible-light disc, coloured like SDO's own colourised HMI */
+const SDK = node(GLB.sun, 'Disk'), SLB = node(GLB.sun, 'Limb');
+const uvC = o => new THREE.Vector3(o.userData.cx, o.userData.cy, o.userData.r);
+const hmiT = rawTex(SDK.material.map), aiaT = rawTex(SLB.material.map);
+/* disc coordinates as seen from the camera: (0,0) at the centre of the disc, length 1 on the limb */
+const DISK = `vec2 diskUV(vec3 vp, vec3 vc, float R){ vec3 r = normalize(vp), c = normalize(vc);
+  vec3 rt = normalize(cross(c, vec3(0., 1., 0.))), up = cross(rt, c), q = r - c * dot(r, c);
+  return vec2(dot(q, rt), dot(q, up)) * length(vc) / R; }`;
 const sunMat = new THREE.ShaderMaterial({
-  uniforms: { t: { value: 0 }, op: { value: 0 }, flash: { value: 0 } }, vertexShader: VERT, transparent: true,
-  fragmentShader: NOISE + `
-uniform float t, op, flash; varying vec3 vP; varying vec3 vWN; varying vec3 vWP;
-vec2 wor(vec3 p){ vec3 i = floor(p), f = fract(p); float d1 = 9., d2 = 9.;
-  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-    vec3 g = vec3(float(x), float(y), float(z)), c = i + g;
-    vec3 r = g + vec3(h3(c), h3(c + 17.3), h3(c + 41.9)) - f; float d = dot(r, r);
-    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
-  return vec2(sqrt(d1), sqrt(d2)); }
-void spot(vec3 p, vec3 c, float r, inout float um, inout float pen){
-  float x = acos(clamp(dot(p, c), -1., 1.)) / r;
-  if (x > 1.3) return;
-  vec3 az = normalize(p - c * dot(p, c) + 1e-6);
-  float fil = n3(az * 34. + c * 9.), fil2 = n3(az * 90. + c * 3.);
-  pen = max(pen, (1. - smoothstep(.8, 1.08, x + (fil - .5) * .3)) * (.82 + .18 * fil2));
-  um = max(um, 1. - smoothstep(.3, .44, x + (fil - .5) * .1));
-}
+  uniforms: { t: { value: 0 }, op: { value: 0 }, flash: { value: 0 }, img: { value: hmiT }, ic: { value: uvC(SDK) } }, transparent: true,
+  vertexShader: 'varying vec3 vVP; varying vec3 vVC; varying float vR; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vVP = mv.xyz; vVC = (modelViewMatrix*vec4(0.,0.,0.,1.)).xyz; vR = length(modelMatrix[0].xyz); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: DISK + `
+uniform float t, op, flash; uniform sampler2D img; uniform vec3 ic; varying vec3 vVP; varying vec3 vVC; varying float vR;
 void main(){
-  vec3 p = normalize(vP), N = normalize(vWN), V = normalize(cameraPosition - vWP);
-  float mu = max(dot(N, V), 0.);
-  vec3 q = p * 150. + vec3(0., 0., t * .05);
-  vec2 w = wor(q);
-  float aa = 1. - smoothstep(.15, .6, length(fwidth(q)));
-  float lane = smoothstep(.0, .3, w.y - w.x);
-  float I = mix(.97, .88 + .16 * lane * (1. - .4 * w.x), aa);          // granulation: a fine grain, barely resolved
-  I *= .95 + .1 * fbm(p * 5. + 2.) + .04 * (n3(p * 38.) - .5);
-  float um = 0., pen = 0.;
-  spot(p, normalize(vec3(.40, .28, .87)), .085, um, pen); spot(p, normalize(vec3(.53, .25, .81)), .042, um, pen); spot(p, normalize(vec3(.31, .32, .9)), .03, um, pen);
-  spot(p, normalize(vec3(-.47, -.21, .86)), .06, um, pen); spot(p, normalize(vec3(-.37, -.23, .9)), .028, um, pen);
-  spot(p, normalize(vec3(.08, -.33, .94)), .036, um, pen); spot(p, normalize(vec3(-.78, .3, .55)), .05, um, pen); spot(p, normalize(vec3(.86, -.24, .44)), .045, um, pen);
-  I *= mix(1., .68, pen); I *= mix(1., .22, um);
-  float m1 = 1. - mu;
-  I += smoothstep(.6, .84, fbm(p * 18. + 5.)) * pow(m1, 2.6) * .6;     // faculae, bright only near the limb
-  float ld = 1. - .38 * m1 - .17 * m1 * m1;                            // limb darkening, ~0.45 at the edge
-  vec3 col = mix(vec3(.88, .3, .05), vec3(1., .54, .13), smoothstep(0., .5, mu));
-  col = mix(col, vec3(1., .75, .38), smoothstep(.45, 1., mu) * .85);
-  col *= I * ld * 1.08;
+  vec2 d = diskUV(vVP, vVC, vR); float dl = length(d);
+  float g = texture2D(img, ic.xy + vec2(d.x, -d.y) * ic.z * .988).r * 255.;
+  vec3 col = vec3(min(255., g * 1.24), max(0., .943 * (g - 41.6)), max(0., .343 * (g - 151.))) / 255. * 1.06;
   col = mix(col, vec3(1.3), flash);
-  gl_FragColor = vec4(col, op * smoothstep(0., max(fwidth(mu) * 1.5, 1e-4), mu));
+  gl_FragColor = vec4(col, op * (1. - smoothstep(1. - max(fwidth(dl), 1e-4) * 1.5, 1., dl)));
 }`
 });
-const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), sunMat); cosmos.add(sun);
+const sun = new THREE.Mesh(SDK.geometry, sunMat); cosmos.add(sun);
 const corona = addSprite(cosmos, 0xffa64d), corona2 = addSprite(cosmos, 0xffd9a0), pulseRing = addSprite(cosmos, 0xffc27a, ringTex);
-/* limb: ragged chromosphere, soft prominence plumes, coronal streamers; a camera-facing sheet behind the disc */
+/* limb: the AIA 304 image off the disc (chromosphere, prominences) with a radial gain, then faint coronal streamers */
 const haloMat = new THREE.ShaderMaterial({
-  uniforms: { t: sunMat.uniforms.t, op: { value: 0 }, flash: sunMat.uniforms.flash, rd: { value: 1 } },
-  transparent: true, depthWrite: false, ...ADD,
+  uniforms: { t: sunMat.uniforms.t, op: { value: 0 }, flash: sunMat.uniforms.flash, rd: { value: 1 }, img: { value: aiaT }, ic: { value: uvC(SLB) } },
+  transparent: true, depthWrite: false, depthTest: false, ...ADD,
   vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: NOISE + `uniform float t, op, flash, rd; varying vec2 vU;
+  fragmentShader: NOISE + `uniform float t, op, flash, rd; uniform sampler2D img; uniform vec3 ic; varying vec2 vU;
 float f3(vec3 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a * n3(p); p = p * 2.03 + 11.3; a *= .5; } return s; }
 void main(){
-  vec2 p = (vU * 2. - 1.) * 6.;
-  float r = length(p) / rd, h = r - 1.;
-  if (h < -.004) discard;
-  float th = atan(p.y, p.x); vec2 cs = vec2(cos(th), sin(th));
-  float hp = max(h, 0.);
-  float fr = exp(-hp / .0045) * (.35 + .65 * n3(vec3(cs * 80., hp * 150. - t * .5)));
-  float pr = 0.;
-  for (int k = 0; k < 7; k++) {
-    float fk = float(k);
-    float a0 = fk * .9 + .3 + h3(vec3(fk, 1., 2.)) * .7;
-    float da = abs(mod(th - a0 + 3.14159, 6.28318) - 3.14159);
-    float wk = .06 + .1 * h3(vec3(fk, 3., 1.)), Hk = .035 + .09 * h3(vec3(fk, 5., 7.));
-    float m = exp(-pow(da / wk, 2.));
-    if (m < .01) continue;
-    float fl = f3(vec3(cs * 26., hp * 38. - t * .1) + fk * 7.);
-    pr += m * smoothstep(.36, .86, fl + .42 - hp / Hk * .6) * exp(-hp / (Hk * 1.2));
-  }
+  vec2 d = (vU * 2. - 1.) * 6. / rd;
+  float r = length(d), h = r - 1.;
+  if (h < -.012) discard;
+  float hp = max(h, 0.), th = atan(d.y, d.x); vec2 cs = vec2(cos(th), sin(th));
+  vec3 a = texture2D(img, ic.xy + vec2(d.x, -d.y) * ic.z).rgb;
+  float base = .74 * exp(-hp / .04);                                    // the diffuse 304 glow, removed so only structure stays
+  float v = max(a.r - base * .95, 0.) * (1. + 1.3 * smoothstep(.02, .14, hp)) + .55 * a.r * exp(-abs(h) / .008);
+  v *= (1. - smoothstep(1.25, 1.45, r)) * smoothstep(-.012, -.003, h);
+  vec3 prom = vec3(1., .34, .1) * v * .9 + vec3(1., .66, .36) * v * v * .4;
   float rr = max(r, 1.);
-  float lobes = .25 + .75 * pow(abs(cos(th - .35)), 4.);                 // streamers gather toward the equator
+  float lobes = .25 + .75 * pow(abs(cos(th - .35)), 4.);
   float hel = .3 + .7 * smoothstep(.35, .75, f3(vec3(cs * 2.6, 3.)));
   float rays = .84 + .16 * n3(vec3(cs * 20., log(rr) * 1.4 + t * .01));
   float cor = pow(rr, -3.4) * lobes * hel * rays * smoothstep(6., 3.2, r);
-  vec3 col = vec3(1., .3, .12) * (pr * 1.5 + fr * .7) + vec3(1., .84, .62) * cor * .85;
+  vec3 col = prom * 1.15 + vec3(1., .84, .62) * cor * .7;
   gl_FragColor = vec4(col * op * (1. + flash * 2.5), 1.);
 }`
 });
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), haloMat); halo.frustumCulled = false; cosmos.add(halo);
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), haloMat); halo.frustumCulled = false; halo.renderOrder = 1; cosmos.add(halo);
 const GT = 1.02;        // the field of suns leans back ~58 degrees
 const gridMat = new THREE.ShaderMaterial({
   uniforms: { pitch: { value: 1 }, halfN: { value: new THREE.Vector2(NX / 2, NY / 2) }, op: { value: 0 }, glowW: { value: 1 }, off: { value: new THREE.Vector2() }, sc: { value: new THREE.Vector2(1, 1) }, V: { value: 400 } },
@@ -1220,7 +1190,6 @@ function cosmosUpd() {
   /* sun */
   const sr = RS * k; toW(FOC.sun, sun.position); sun.scale.setScalar(sr);
   const sop = S.Z > 5 ? 1 : 0, spx = sr / wpp; sun.visible = sop > 0 && spx > 1.5 && sr < 4e4;
-  sun.rotation.y = clock * .004;
   sunMat.uniforms.op.value = sop; sunMat.uniforms.flash.value = S.sunFlash;
   halo.visible = sun.visible && spx > 3;
   if (halo.visible) {
