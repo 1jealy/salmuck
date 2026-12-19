@@ -187,9 +187,17 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
 .ppt .c3 li .n{flex:none;width:40px;font-size:58px;font-weight:700;line-height:1;color:#4472c4}
 .ppt .c3 li b{font-weight:700}
 .ppt .c3 li.hid{opacity:0;transform:translateY(16px)}
-.ppt .ty{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:150px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#262626}
-.ppt .ty+.acc{position:absolute;left:840px;top:618px}
-.ppt .tys{position:absolute;left:0;right:0;top:640px;margin:0;text-align:center;font-size:36px;color:#595959}
+.ppt .end p{position:absolute;left:168px;margin:0;word-break:keep-all}
+.ppt .end .ek{top:176px;font-size:32px;letter-spacing:.01em;color:#8c8c8c}
+.ppt .end .et{top:252px;left:156px;font-size:188px;font-weight:700;line-height:1.15;letter-spacing:-.035em;color:#111}
+.ppt .end .ef{top:548px;font:400 54px/1.3 "STIX Two Text",serif;color:#1a1a1a;letter-spacing:.005em}
+.ppt .end .ef sup,.ppt .end .ef sub{font-size:.62em;line-height:0}
+.ppt .end .ef span{margin-left:.7em;font-size:.62em;color:#7a7a7a}
+.ppt .end .tk{top:652px;font-size:36px;line-height:1.5;color:#4d4d4d;letter-spacing:-.012em}
+.ppt .end .eb{top:auto;bottom:112px;font-size:30px;color:#595959}
+.ppt .end .qa{top:auto;left:auto;right:168px;bottom:106px;font-size:40px;font-weight:700;color:#262626;letter-spacing:-.01em}
+.ppt .end .q{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.ppt .end .q.hid{opacity:0;transform:translateY(26px)}
 .ppt .pn{position:absolute;right:76px;bottom:34px;margin:0;font-size:24px;color:#8c8c8c}
 .half{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff8ea}
 .hin{position:absolute;inset:0}
@@ -231,7 +239,7 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
   <div class="eq" id="eq"><span class="tx"></span></div>
   <div class="eqs" id="eqs"><span class="tx"></span></div>
   <div class="pg" id="pg">1</div>
-  <div class="ppt" id="ppt"><div class="pp on"><div class="cv"><h1>암호학적 무결성의 물리적 한계</h1><p class="st">열역학 제2법칙과 란다우어 원리로 본 256비트 전수 조사</p></div><p class="by">과학 특공대 · 2026. 12.</p></div><div class="pp"><div class="pr"><h2>키 길이와 전수 조사의 최소 에너지</h2><p>웹게임의 점수는 브라우저 안의 값이라 개발자 도구로 얼마든지 바꿀 수 있다. 하지만 기록이 저장되는 순간 서버 규칙이 세션, 서버 시각(request.time), 실제 경과 시간, 점수 공식을 다시 검사하고, 하나라도 어긋나면 403으로 거부한다. 이 규칙은 클라이언트에서 고칠 수 없다. 남은 길은 규칙을 건너뛰는 관리자 키를 알아내는 것뿐이고, 키를 계산해 낼 방법이 없다면 가능한 키를 하나씩 모두 대입하는 전수 조사밖에 없다.</p><p><i>n</i>비트 키의 경우의 수는 <i>W</i> = 2<sup><i>n</i></sup>이다. 볼츠만은 이것을 엔트로피 <i>S</i> = <i>k</i><sub>B</sub> ln <i>W</i>로 묶었다. 1비트는 칸이 2개인 상자에 입자 하나가 든 것과 같아서 <i>S</i> = <i>k</i><sub>B</sub> ln 2이고, 이 비트를 0으로 지우면 경우의 수가 2에서 1로 줄어 상자의 엔트로피가 <i>k</i><sub>B</sub> ln 2만큼 감소한다. 열역학 제2법칙에 따라 전체 엔트로피는 줄어들 수 없으므로, 그만큼의 엔트로피가 열의 형태로 주변에 버려져야 한다.</p><p>이것이 란다우어 원리(1961)다. 온도 <i>T</i>에서 1비트를 지울 때 방출되는 열은 <i>Q</i> ≥ <i>T</i>Δ<i>S</i> = <i>k</i><sub>B</sub><i>T</i> ln 2 이상이며, 300 K에서 약 2.87 × 10<sup>−21</sup> J(≈ 0.018 eV)이다. 키를 한 번 시도하면 비교 결과와 카운터를 덮어써야 하므로 최소 1비트가 지워진다. 따라서 컴퓨터의 속도나 구조와 상관없이 피할 수 없는 하한 <i>E</i><sub>min</sub> = 2<sup><i>n</i></sup> · <i>k</i><sub>B</sub><i>T</i> ln 2가 생긴다.</p><p>값을 넣으면 64비트는 5.30 × 10<sup>−2</sup> J로 AA 건전지 하나의 약 17만분의 1, 128비트는 9.77 × 10<sup>17</sup> J로 인류 에너지 소비 약 반나절, 192비트는 1.80 × 10<sup>37</sup> J다. 256비트는 2<sup>256</sup> ≈ 1.16 × 10<sup>77</sup>회, 3.32 × 10<sup>56</sup> J로, 태양 질량 전체를 <i>E</i> = <i>mc</i><sup>2</sup>로 바꾼 에너지(1.79 × 10<sup>47</sup> J)의 약 18억 6천만 배다. 256비트 키의 전수 조사는 기술의 문제가 아니라 열역학이 막는다.</p></div><p class="pn">2</p></div><div class="pp"><i class="bar"></i><h2 class="ht">결론</h2><ol class="c3"><li><span class="n">1</span><span>클라이언트 값(점수 · 생존 시간)은 조작 가능, 서버 규칙(세션 · 서버 시각 · 경과 시간 · 점수 공식)이 다시 검사해 <b>403</b></span></li><li><span class="n">2</span><span>규칙 우회 = 관리자 키 → 256비트 전수 조사 <b>2<sup>256</sup> ≈ 1.16 × 10<sup>77</sup>회</b></span></li><li><span class="n">3</span><span>란다우어 하한 <b><i>E</i><sub>min</sub> ≈ 3.32 × 10<sup>56</sup> J</b> (300 K) = 태양 약 18억 6천만 개의 질량 에너지</span></li></ol><p class="pn">3</p></div><div class="pp"><p class="ty">감사합니다</p><p class="tys">과학 특공대 · 2026. 12.</p></div></div>
+  <div class="ppt" id="ppt"><div class="pp on"><div class="cv"><h1>암호학적 무결성의 물리적 한계</h1><p class="st">열역학 제2법칙과 란다우어 원리로 본 256비트 전수 조사</p></div><p class="by">과학 특공대 · 2026. 12.</p></div><div class="pp"><div class="pr"><h2>키 길이와 전수 조사의 최소 에너지</h2><p>웹게임의 점수는 브라우저 안의 값이라 개발자 도구로 얼마든지 바꿀 수 있다. 하지만 기록이 저장되는 순간 서버 규칙이 세션, 서버 시각(request.time), 실제 경과 시간, 점수 공식을 다시 검사하고, 하나라도 어긋나면 403으로 거부한다. 이 규칙은 클라이언트에서 고칠 수 없다. 남은 길은 규칙을 건너뛰는 관리자 키를 알아내는 것뿐이고, 키를 계산해 낼 방법이 없다면 가능한 키를 하나씩 모두 대입하는 전수 조사밖에 없다.</p><p><i>n</i>비트 키의 경우의 수는 <i>W</i> = 2<sup><i>n</i></sup>이다. 볼츠만은 이것을 엔트로피 <i>S</i> = <i>k</i><sub>B</sub> ln <i>W</i>로 묶었다. 1비트는 칸이 2개인 상자에 입자 하나가 든 것과 같아서 <i>S</i> = <i>k</i><sub>B</sub> ln 2이고, 이 비트를 0으로 지우면 경우의 수가 2에서 1로 줄어 상자의 엔트로피가 <i>k</i><sub>B</sub> ln 2만큼 감소한다. 열역학 제2법칙에 따라 전체 엔트로피는 줄어들 수 없으므로, 그만큼의 엔트로피가 열의 형태로 주변에 버려져야 한다.</p><p>이것이 란다우어 원리(1961)다. 온도 <i>T</i>에서 1비트를 지울 때 방출되는 열은 <i>Q</i> ≥ <i>T</i>Δ<i>S</i> = <i>k</i><sub>B</sub><i>T</i> ln 2 이상이며, 300 K에서 약 2.87 × 10<sup>−21</sup> J(≈ 0.018 eV)이다. 키를 한 번 시도하면 비교 결과와 카운터를 덮어써야 하므로 최소 1비트가 지워진다. 따라서 컴퓨터의 속도나 구조와 상관없이 피할 수 없는 하한 <i>E</i><sub>min</sub> = 2<sup><i>n</i></sup> · <i>k</i><sub>B</sub><i>T</i> ln 2가 생긴다.</p><p>값을 넣으면 64비트는 5.30 × 10<sup>−2</sup> J로 AA 건전지 하나의 약 17만분의 1, 128비트는 9.77 × 10<sup>17</sup> J로 인류 에너지 소비 약 반나절, 192비트는 1.80 × 10<sup>37</sup> J다. 256비트는 2<sup>256</sup> ≈ 1.16 × 10<sup>77</sup>회, 3.32 × 10<sup>56</sup> J로, 태양 질량 전체를 <i>E</i> = <i>mc</i><sup>2</sup>로 바꾼 에너지(1.79 × 10<sup>47</sup> J)의 약 18억 6천만 배다. 256비트 키의 전수 조사는 기술의 문제가 아니라 열역학이 막는다.</p></div><p class="pn">2</p></div><div class="pp"><i class="bar"></i><h2 class="ht">결론</h2><ol class="c3"><li><span class="n">1</span><span>클라이언트 값(점수 · 생존 시간)은 조작 가능, 서버 규칙(세션 · 서버 시각 · 경과 시간 · 점수 공식)이 다시 검사해 <b>403</b></span></li><li><span class="n">2</span><span>규칙 우회 = 관리자 키 → 256비트 전수 조사 <b>2<sup>256</sup> ≈ 1.16 × 10<sup>77</sup>회</b></span></li><li><span class="n">3</span><span>란다우어 하한 <b><i>E</i><sub>min</sub> ≈ 3.32 × 10<sup>56</sup> J</b> (300 K) = 태양 약 18억 6천만 개의 질량 에너지</span></li></ol><p class="pn">3</p></div><div class="pp end"><p class="ek q">암호학적 무결성의 물리적 한계</p><p class="et q">감사합니다</p><p class="ef q">2<sup>256</sup> · <i>k</i><sub>B</sub><i>T</i> ln 2 ≈ 3.32 × 10<sup>56</sup> J<span>(<i>T</i> = 300 K)</span></p><p class="tk q">256비트 키의 전수 조사를 막는 것은 계산 속도가 아니라 열역학이다.</p><p class="eb q">과학 특공대 · 2026. 12.</p><p class="qa q">질의응답</p></div></div>
 </div>
 <p id="err" hidden>3D 라이브러리를 못 불러왔어요. 인터넷 연결을 확인해 주세요</p>
 
@@ -858,57 +866,93 @@ void main(){
 }`
 });
 const t403 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.3), t403M); t403.position.set(0, 7.05, LZ.wall - .05); room.add(t403);
-/* the server's four checks on the write, written straight into the dark; a scan line reveals them row by row */
-const CMP = { W: 1600, H: 700, w: 8, h: 3.5, rows: [170, 300, 430, 560] };
+/* the server's four checks as four dark glass slabs: they fly in and each takes a 403 stamp (7);
+   then every slab flips over to the way round the rules, and the admin-key row comes forward (8) */
 const CHECKS = [
   ['저장 절차', 'sparkRuns: open → done (transaction)', '세션 없이 들어온 단독 기록'],
   ['타임스탬프', 'started · finished · at == request.time', '클라이언트가 보낸 시각'],
   ['생존 시간', 'time ≤ request.time − started', '서버 경과 시간과 안 맞음'],
   ['점수 공식', 'kills×10 + floor(time)×5 + bossBonus[cleared]', '999,999 ≠ 계산값']];
-const cmpTex = rawTex(canvasTex(CMP.W, CMP.H, g => {
-  g.clearRect(0, 0, CMP.W, CMP.H);
-  g.fillStyle = '#8f9ab0'; g.font = '500 36px "Noto Sans KR", sans-serif'; g.fillText('서버 보안 규칙 · sparkScores 쓰기 검사', 96, 70);
-  CHECKS.forEach(([name, rule, why], k) => {
-    const y = CMP.rows[k];
-    g.strokeStyle = '#262d3d'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, y - 62); g.lineTo(1504, y - 62); g.stroke();
-    g.strokeStyle = '#ff5a4e'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(100, y - 26); g.lineTo(132, y + 6); g.moveTo(132, y - 26); g.lineTo(100, y + 6); g.stroke();
-    g.fillStyle = '#eef3ff'; g.font = '700 44px "Noto Sans KR", sans-serif'; g.fillText(name, 170, y + 4);
-    g.fillStyle = '#9aa6bb'; g.font = '400 29px "IBM Plex Mono", monospace'; g.fillText(rule, 450, y - 12);
-    g.fillStyle = '#ff8a7e'; g.font = '500 29px "Noto Sans KR", sans-serif'; g.fillText(why, 450, y + 30);
-    g.fillStyle = '#ff5a4e'; g.font = '600 46px "IBM Plex Mono", monospace'; g.textAlign = 'right'; g.fillText('403', 1504, y + 6); g.textAlign = 'left';
-  });
-}));
-const cmpM = new THREE.ShaderMaterial({
-  uniforms: { map: { value: cmpTex }, op: { value: 0 }, reveal: { value: 0 } }, transparent: true, depthWrite: false,
-  vertexShader: PLANE_V,
-  fragmentShader: `uniform sampler2D map; uniform float op, reveal; varying vec2 vU;
-void main(){
-  float y = 1. - vU.y, shown = 1. - smoothstep(reveal - .004, reveal, y), scan = reveal < 1.02 ? exp(-abs(y - reveal) * 160.) : 0.;
-  vec4 tx = texture2D(map, vU);
-  gl_FragColor = vec4(tx.rgb + vec3(.6, .75, 1.) * scan, clamp(tx.a * shown + scan * .3, 0., 1.) * op);
-}`
-});
-const cmpP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), cmpM); cmpP.position.set(0, 5, LZ.wall + .5); room.add(cmpP);
 const KEYROWS = [
   ['내 브라우저', '코드 · 변수 · 보내는 값', '바꿀 수 있음', '#cfd7e6'],
   ['서버 규칙', 'request.time · 경과 시간 · 점수 공식', '못 바꿈', '#ff5a4e'],
   ['관리자 키', '이 키로 만든 서명이 있으면 규칙을 건너뜀', '모름', '#ffb454'],
   ['키 알아내기', '서명에서 키를 거꾸로 계산하는 방법은 알려져 있지 않음', '추측뿐', '#ffb454']];
-const keyTex = rawTex(canvasTex(CMP.W, CMP.H, g => {
-  g.clearRect(0, 0, CMP.W, CMP.H);
-  g.fillStyle = '#8f9ab0'; g.font = '500 36px "Noto Sans KR", sans-serif'; g.fillText('규칙을 건너뛰는 길은 하나', 96, 70);
-  KEYROWS.forEach(([name, what, st, col], k) => {
-    const y = CMP.rows[k];
-    g.strokeStyle = '#262d3d'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, y - 62); g.lineTo(1504, y - 62); g.stroke();
-    g.fillStyle = col; g.fillRect(96, y - 40, 7, 56);
-    g.fillStyle = '#eef3ff'; g.font = '700 42px "Noto Sans KR", sans-serif'; g.fillText(name, 130, y + 2);
-    g.fillStyle = '#9aa6bb'; g.font = '400 30px "Noto Sans KR", sans-serif'; g.fillText(what, 440, y + 2);
-    g.fillStyle = col; g.font = '700 38px "Noto Sans KR", sans-serif'; g.textAlign = 'right'; g.fillText(st, 1504, y + 2); g.textAlign = 'left';
-  });
+const RWS = { w: 8.3, h: .74, d: .06, step: .86, k: 1.5, W: 1660, H: 148 };
+const rowTex = (H, draw) => rawTex(canvasTex(RWS.W * RWS.k, H * RWS.k, g => { g.clearRect(0, 0, RWS.W * RWS.k, H * RWS.k); g.save(); g.scale(RWS.k, RWS.k); draw(g); g.restore(); }));
+const TXT_F = `uniform sampler2D map; uniform float op, fl; varying vec2 vU;
+void main(){ vec4 t = texture2D(map, vU); gl_FragColor = vec4(mix(t.rgb, vec3(1., .93, .9), fl * .8), t.a * op); }`;
+const txtM = map => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, op: { value: 0 }, fl: { value: 0 } }, transparent: true, depthWrite: false, vertexShader: PLANE_V, fragmentShader: TXT_F });
+const stampTex = rawTex(canvasTex(560, 216, g => {
+  g.clearRect(0, 0, 560, 216); g.strokeStyle = '#ff4a3d'; g.lineWidth = 12; g.beginPath(); g.roundRect(14, 14, 532, 188, 26); g.stroke();
+  g.fillStyle = '#ff4a3d'; g.textAlign = 'center'; g.font = '600 120px "IBM Plex Mono", monospace'; g.fillText('403', 280, 150);
 }));
-const keyM = cmpM.clone(); keyM.uniforms.map.value = keyTex;
-const keyP = new THREE.Mesh(new THREE.PlaneGeometry(CMP.w, CMP.h), keyM); keyP.position.set(0, 5, LZ.wall + .52); room.add(keyP);
-function cmpWorld(cx, cy) { cmpP.updateMatrixWorld(); return cmpP.localToWorld(new THREE.Vector3((cx / CMP.W - .5) * CMP.w, (.5 - cy / CMP.H) * CMP.h, .01)); }
+const RW = new THREE.Group(); RW.position.set(0, 4.92, LZ.wall + .75); RW.visible = false; room.add(RW);
+const RWTEX = [stampTex];
+const RWX = { red: new THREE.Color(1, .2, .13), amb: new THREE.Color(1, .62, .2), edge: new THREE.Color(0x6f86b3), c: new THREE.Color() };
+const RWH = { a: 0, flip: 0, p: new THREE.Group() };
+{
+  const front = rowTex(80, g => { g.fillStyle = '#8f9ab0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('서버 보안 규칙 · sparkScores 쓰기 검사', 6, 54); });
+  const back = rowTex(80, g => { g.fillStyle = '#8f9ab0'; g.font = '500 40px "Noto Sans KR", sans-serif'; g.fillText('규칙을 건너뛰는 길은 하나', 6, 54); });
+  RWTEX.push(front, back);
+  const hh = RWS.w * 80 / RWS.W;
+  RWH.f = new THREE.Mesh(new THREE.PlaneGeometry(RWS.w, hh), txtM(front));
+  RWH.b = new THREE.Mesh(new THREE.PlaneGeometry(RWS.w, hh), txtM(back)); RWH.b.rotation.x = PI;
+  RWH.f.renderOrder = RWH.b.renderOrder = 2;
+  RWH.p.add(RWH.f, RWH.b); RWH.p.position.y = 1.5 * RWS.step + .66; RW.add(RWH.p);
+}
+const RWR = CHECKS.map(([name, rule, why], k) => {
+  const [kn, kw, kst, kc] = KEYROWS[k];
+  const front = rowTex(RWS.H, g => {
+    g.strokeStyle = '#ff5a4e'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(52, 56); g.lineTo(88, 92); g.moveTo(88, 56); g.lineTo(52, 92); g.stroke();
+    g.fillStyle = '#eef3ff'; g.font = '700 46px "Noto Sans KR", sans-serif'; g.fillText(name, 124, 92);
+    g.fillStyle = '#9aa6bb'; g.font = '400 29px "IBM Plex Mono", monospace'; g.fillText(rule, 420, 64);
+    g.fillStyle = '#ff8a7e'; g.font = '500 29px "Noto Sans KR", sans-serif'; g.fillText(why, 420, 108);
+  });
+  const back = rowTex(RWS.H, g => {
+    g.fillStyle = kc; g.fillRect(40, 38, 8, 72);
+    g.fillStyle = '#eef3ff'; g.font = '700 46px "Noto Sans KR", sans-serif'; g.fillText(kn, 76, 90);
+    g.fillStyle = '#9aa6bb'; g.font = '400 30px "Noto Sans KR", sans-serif'; g.fillText(kw, 400, 86);
+    g.fillStyle = kc; g.font = '700 40px "Noto Sans KR", sans-serif'; g.textAlign = 'right'; g.fillText(kst, 1612, 88); g.textAlign = 'left';
+  });
+  RWTEX.push(front, back);
+  const p = new THREE.Group(), y0 = (1.5 - k) * RWS.step;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(RWS.w, RWS.h, RWS.d),
+    new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: .24, metalness: .62, transparent: true, opacity: 0, emissive: 0x000000 }));
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry), new THREE.LineBasicMaterial({ color: 0x6f86b3, transparent: true, opacity: 0, depthWrite: false }));
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(RWS.w, RWS.h), txtM(front)); f.position.z = RWS.d / 2 + .012;
+  const bk = new THREE.Mesh(new THREE.PlaneGeometry(RWS.w, RWS.h), txtM(back)); bk.position.z = -RWS.d / 2 - .012; bk.rotation.x = PI;
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.36 * 216 / 560), txtM(stampTex)); st.position.set(RWS.w / 2 - .98, -.01, RWS.d / 2 + .02);
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(RWS.w * 1.28, RWS.h * 3.2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  gl.position.z = -.2;
+  slab.renderOrder = 1; edge.renderOrder = 1; f.renderOrder = bk.renderOrder = 2; st.renderOrder = 3;
+  p.add(gl, slab, edge, f, bk, st); RW.add(p);
+  return { a: 0, st: 0, hit: 0, flip: 0, hi: 0, dim: 0, y0, p, slab, edge, f, bk, stp: st, gl };
+});
+function rowsReset() { RWH.a = RWH.flip = 0; RWR.forEach(R => Object.assign(R, { a: 0, st: 0, hit: 0, flip: 0, hi: 0, dim: 0 })); }
+function rowsUpd() {
+  RW.visible = S.rcpt > .001;
+  if (!RW.visible) return;
+  const m = S.rcpt;
+  { const ia = 1 - RWH.a; RWH.p.position.z = -ia * 1.6; RWH.p.rotation.x = -ia * .9 + RWH.flip * PI; const o = m * clamp(RWH.a * 1.5); RWH.f.material.uniforms.op.value = RWH.b.material.uniforms.op.value = o; }
+  RWR.forEach((R, k) => {
+    const ia = 1 - R.a, side = k % 2 ? 1 : -1, p = R.p;
+    p.position.set(side * ia * 1.1, R.y0 - ia * 1.15, -ia * 3.0 + R.hi * .75);
+    p.rotation.set(-ia * 1.2 + R.flip * PI, -ia * .45 * side, ia * .07 * side);
+    p.scale.setScalar(1 + R.hi * .05);
+    const o = m * clamp(R.a * 1.4) * (1 - .66 * R.dim);
+    R.slab.material.opacity = .86 * o; R.edge.material.opacity = (.42 + .5 * R.hi) * o; R.edge.material.color.copy(RWX.edge).lerp(RWX.amb, R.hi);
+    R.f.material.uniforms.op.value = R.bk.material.uniforms.op.value = o;
+    const sOn = clamp(R.st * 3);
+    R.stp.material.uniforms.op.value = o * sOn; R.stp.material.uniforms.fl.value = R.hit;
+    R.stp.scale.setScalar(1 + 1.5 * (1 - R.st)); R.stp.rotation.z = -.09 + (1 - R.st) * .32;
+    R.stp.visible = sOn > .001;
+    const deny = (1 - R.flip) * (.3 * sOn + R.hit);
+    R.slab.material.emissive.copy(RWX.red).multiplyScalar(.2 * R.hit * (1 - R.flip));
+    const dr = deny * .55, ha = R.hi * .62; RWX.c.setRGB(RWX.red.r * dr + RWX.amb.r * ha, RWX.red.g * dr + RWX.amb.g * ha, RWX.red.b * dr + RWX.amb.b * ha);
+    R.gl.material.color.copy(RWX.c).multiplyScalar(o); R.gl.visible = deny + R.hi > .005; R.gl.position.z = -.2 * Math.cos(R.flip * PI);
+  });
+}
 
 /* ---------------- the school deck tears in two: each half is a copy of the deck page, clipped along one ragged line */
 const TPTS = (() => { const r = rng(4242), out = []; let w = 0; for (let y = 0; y <= 1080; y += 18) { w = w * .55 + (r() - .5) * 34; out.push([1012 - (y - 540) * .13 + w + (r() - .5) * 7, y]); } return out; })();
@@ -1024,15 +1068,14 @@ function layersUpd() {
   if (S.kOn && Math.abs(S.kz - lastKz) < 4 && lastKz > .02 && S.kz <= .02) { FX.web = clock; webGlass.material.uniforms.ripP.value.set(S.kx + 8, S.ky - .5); }
   lastKz = S.kz;
   const dw = clock - FX.web; webGlass.material.uniforms.ripT.value = dw < 3.5 ? dw : -1;
-  shield.visible = S.void > .003; t403.visible = S.s403 > .003; cmpP.visible = S.rcpt > .001; keyP.visible = S.keyp > .001;
+  shield.visible = S.void > .003; t403.visible = S.s403 > .003;
   if (shield.visible) {
     const u = shieldM.uniforms, hd = clock - FX.wall;
     u.op.value = S.void; u.t.value = clock; u.deny.value = S.deny; u.hitT.value = hd < 12 ? hd : -1;
     u.flk.value = S.flk ? (Math.random() < .4 ? .5 : .06) * S.flk : 0;
   }
   t403M.uniforms.op.value = S.s403; t403M.uniforms.t.value = clock;
-  cmpM.uniforms.op.value = clamp(S.rcpt * 4); cmpM.uniforms.reveal.value = S.rcpt * 1.03;
-  keyM.uniforms.op.value = clamp(S.keyp * 4); keyM.uniforms.reveal.value = S.keyp * 1.03;
+  rowsUpd();
 }
 
 /* ---------------- key bits: 16 x 16 tiles, dark = 0, lit = 1 */
@@ -1706,7 +1749,7 @@ const S0 = () => ({
   ...pose('pfull'), drift: 0, shk: 0, sshk: 0, pose: 'pfull',
   ...rgb('#05070c'), floor: 0, hum: 0, drone: 0, sizzle: 0,
   wmax: 0, dev: 0, void: 0, deny: 0, flk: 0, s403: 0, tear: 0, tearOn: 0, dk: 0,
-  kOn: 0, kx: 0, ky: 0, kz: 0, krx: 0, kry: 0, krz: 0, ks: 1, rcpt: 0, keyp: 0,
+  kOn: 0, kx: 0, ky: 0, kz: 0, krx: 0, kry: 0, krz: 0, ks: 1, rcpt: 0,
   tiles: 0, tIn: 0, gx: 8.2, gy: 5.4, gz: 4.2, gr: -.12, gs: 1, cntOn: 0, rate: 3, tRand: 0, tOut: 0,
   box: 0, pist: 0, heat: 0, dup: 0, dupOn: 0, dupOut: 0, bat: 0, batY: 0, spark: 0, arc: 0, lift: 0, slA: 1,
   Z: -1, fx: 0, fy: 0, fz: 0, cos: 0, earthSpin: 0, sunAng: 0, sunFlash: 0, pulse: 0, clus: 0, cgrow: 0, ss: 0, rings: 0, seam: 0,
@@ -1720,6 +1763,7 @@ function homeDist() { const t = Math.tan(15 * PI / 180) * 2 * .84; return Math.m
 const POSES = {          // camera xyz, target xyz, fov
   torn: [2.6, 6.4, 37, 0, 4.6, 0, 30], plate: [8.6, 8.4, 19, -.6, 5, -7, 42], thru: [1.1, 5.7, -4.2, -.2, 5.0, -22, 50],
   server: [1.3, 5.7, -13.6, 0, 5.05, -21.8, 42], rcpt: [.7, 5.3, -13.4, 0, 4.95, -21.5, 42],
+  rows: [3.1, 6.05, -13.75, .55, 4.9, -21.2, 41], rowsK: [-2.0, 5.85, -13.3, -.5, 4.82, -21.0, 40],
   tiles: [3.4, 6.9, -11.9, -1.3, 5.1, -19.6, 50],
   eq: [4.8, 11.6, 23.5, 1.4, 4.4, .6, 34], dup: [1.0, 27, 33, 5.6, 2.4, 2.2, 50]
 };
@@ -1885,26 +1929,41 @@ B(() => {                                                        // 6  save: the
   at(h + 4.0, () => { S.kOn = 0; });
   tw(S, { deny: .3 }, 1.6, h + 2.4);
 });
-B(() => {                                                        // 7  the four checks the server ran, row by row
+B(() => {                                                        // 7  the four checks the server ran: four slabs, four 403s
   unsay();
-  camTo('rcpt', 2.3, 0);
+  camTo('rows', 2.6, 0);
   tw(S, { s403: 0, deny: 0 }, .9, .1);
   tw(S, { drift: .8, hum: 1 }, 1.5);
-  at(1.3, () => AU.print(2.8));
-  tw(S, { rcpt: 1 }, 2.8, 1.3, E.lin);
-  CMP.rows.forEach(y => at(1.3 + 2.8 * (y + 10) / CMP.H, () => { AU.tick(); AU.deny(); }));
+  at(.9, () => { rowsReset(); S.rcpt = 1; });
+  tw(RWH, { a: 1 }, 1.0, 1.0, E.o2); at(1.0, () => AU.tick());
+  RWR.forEach((R, k) => {
+    const t = 1.35 + k * .62;
+    at(t, () => AU.whoosh(.5, 260 + 90 * k, 1500, .045));
+    tw(R, { a: 1 }, 1.05, t, E.o2);
+    tw(R, { st: 1 }, .32, t + .8, E.o);
+    at(t + .8, () => { AU.thud(.1); AU.deny(); });
+    tw(R, { hit: 1 }, .06, t + .98, E.lin); tw(R, { hit: 0 }, 1.1, t + 1.04, E.o);
+  });
 });
-B(() => {                                                        // 8  the only way round the rules is the admin key
+B(() => {                                                        // 8  flipped over: the only way round the rules is the admin key
   unsay();
-  tw(S, { rcpt: 0 }, .6, .1, E.lin);
-  at(.8, () => AU.print(2.6));
-  tw(S, { keyp: 1 }, 2.6, .8, E.lin);
-  CMP.rows.forEach((y, k) => at(.8 + 2.6 * (y + 10) / CMP.H, () => { AU.tick(); if (k) AU.sel(); }));
+  camTo('rowsK', 4.2, .2, E.io);
+  tw(RWH, { flip: 1 }, .95, .45, E.io); at(.7, () => AU.tick());
+  RWR.forEach((R, k) => {
+    const t = .7 + k * .26;
+    tw(R, { flip: 1 }, 1.05, t, E.io);
+    at(t, () => AU.whoosh(.35, 900, 300, .03));
+    at(t + .5, () => AU.tick());
+  });
+  at(2.95, () => AU.sel());
+  tw(RWR[2], { hi: 1 }, 1.1, 2.95, E.io);
+  [0, 1].forEach(k => tw(RWR[k], { dim: 1 }, 1.0, 2.95));
+  tw(RWR[3], { dim: .45 }, 1.0, 2.95);
 });
 B(() => {                                                        // 9  the key itself: 256 coin flips nobody has seen
   unsay();
   camTo('tiles', 2.4, 0);
-  tw(S, { keyp: 0 }, .5, .2, E.lin);
+  tw(S, { rcpt: 0 }, .55, .15, E.lin);
   at(.25, () => { Object.assign(S, { tiles: 1, tIn: 0, tOut: 0, tRand: 0, gx: -2.4, gy: 5.3, gz: -19.4, gr: .5, gs: .78 }); CNT = 0; tileB.fill(0); tileA.fill(0); });
   tw(S, { tIn: 1.2 }, 1.2, .8, E.lin);
   for (let k = 0; k < 9; k++) at(.85 + k * .12, () => AU.tick());
@@ -2101,14 +2160,17 @@ B(() => {                                                        // 28  back dow
   [0, 1, 2].forEach(k => at(11.9 + k * .5, () => { PPT.pages[2].querySelectorAll('.c3 li')[k].classList.remove('hid'); AU.tick(); }));
 });
 B(() => {                                                        // 29  thanks
+  const q = [...PPT.pages[3].querySelectorAll('.q')];
+  at(0, () => q.forEach(e => e.classList.add('hid')));
   pptGo(3, .3, .7);
+  q.forEach((e, k) => at(1.15 + [0, .2, .62, .86, 1.3, 1.3][k], () => { e.classList.remove('hid'); if (k === 1) AU.sel(); else if (k < 4) AU.tick(); }));
 });
 
 function resetWorldForEnd() {
   S.slA = 1;
   layout('content'); T.ttl.set(''); T.eq.set(''); T.eqs.set(''); T.sub.set('');
   vis(webEl, false); boardReset(); conReset(); clearHeat();
-  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, keyp: 0, s403: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, flk: 0, cntOn: 0, rings: 0 });
+  Object.assign(S, { void: 0, wmax: 0, dev: 0, deny: 0, kOn: 0, rcpt: 0, s403: 0, tiles: 0, box: 0, pist: 0, heat: 0, dupOn: 0, bat: 0, arc: 0, flk: 0, cntOn: 0, rings: 0 });
   stampCard(false);
   PPT.pages[2].querySelectorAll('.c3 li').forEach(l => l.classList.add('hid'));
   pptShow(2); tearMake(); Object.assign(S, { tear: 1, tearOn: 1 });
@@ -2127,12 +2189,13 @@ function resetAll() {
   Object.assign(S, S0());
   layout('content'); T.ttl.set(''); T.sub.set(''); T.eq.set(''); T.eqs.set('');
   PPT.pages[2].querySelectorAll('.c3 li').forEach(l => l.classList.remove('hid'));
+  PPT.pages[3].querySelectorAll('.q').forEach(l => l.classList.remove('hid'));
   vis(webEl, false); webEl.classList.remove('hlb');
   boardReset(); conReset(); pgEl.textContent = '1'; FX.web = FX.wall = -1e9; webLast = '';
   tearClear(); pptVis(true); ghost(false); pptShow(0); chartSet(0); BITS.m.visible = false;
   ALLTB.forEach(t => { t.show(false); t.hl(false); }); FR.a.hide();
   CAP.tb.set(''); CAP.a = null; COS.b.set(''); COS.e.set(''); COS.c.set('');
-  clearLet(); clearHeat(); stampCard(false);
+  clearLet(); clearHeat(); stampCard(false); rowsReset();
   CNT = 0; tileB.fill(0); tileA.fill(0); dupLastG = -1; CUR.mode = 'ar';
 }
 let cur = 0, started = false;
@@ -2301,10 +2364,10 @@ async function fontsReady() {
   try {
     await Promise.race([Promise.all(['500 40px "IBM Plex Mono"', '400 40px "IBM Plex Mono"', '700 40px "Noto Sans KR"', '500 40px "Noto Sans KR"', '400 40px "STIX Two Text"'].map(f => document.fonts.load(f, '받은 서명계산한서버 403 Forbidden 0123456789abcdef'))), new Promise(r => setTimeout(r, 4000))]);
   } catch (e) {}
-  [cardTex, cmpTex, keyTex, t403Tex, ...BOX.labs].forEach(redraw);
+  [cardTex, ...RWTEX, t403Tex, ...BOX.labs].forEach(redraw);
 }
 fontsReady();
-document.fonts.addEventListener?.('loadingdone', () => [cardTex, cmpTex, keyTex, t403Tex, ...BOX.labs].forEach(redraw));
+document.fonts.addEventListener?.('loadingdone', () => [cardTex, ...RWTEX, t403Tex, ...BOX.labs].forEach(redraw));
 resize();
 /* compile every shader and upload every texture before the first beat, so the Sun, the sky and the cluster
    do not stall the frame they first appear in: show everything for one hidden pass, then put it back */
