@@ -16,6 +16,7 @@ body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,
 #css{position:fixed;inset:0;z-index:1}
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:2}
 #hud{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#vig{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.34) 82%,rgba(0,0,0,.62) 100%)}
 
 .slide{position:absolute;width:1920px;height:1080px;background:#fff;overflow:hidden;box-shadow:0 2px 9px rgba(0,0,0,.16);color:#1a1a1a}
 .boot .slide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,.5));box-shadow:none}
@@ -466,6 +467,7 @@ function strokes(chars) {
 const hud = $('#hud'), slideEl = $('#slide'), webEl = $('#web'), devEl = $('#dev'), pgEl = $('#pg');
 /* while the slide squarely faces a still camera it lives in a plain 2D layer, so its text is drawn sharp at screen size;
    it is handed to the 3D scene only while the camera or the slide moves */
+const vigEl = document.createElement('div'); vigEl.id = 'vig'; document.body.insertBefore(vigEl, $('#hud')); const VIG = { o: 0, s: '' };
 const flatEl = document.createElement('div'); flatEl.id = 'flat'; document.body.insertBefore(flatEl, $('#gl')); flatEl.appendChild(slideEl);
 const slideHold = document.createElement('div'); slideHold.style.cssText = 'width:3840px;height:2160px';   // the 3D slide is laid out at 2x so zooming in stays sharp
 const CARET = '<span class="caret"></span>';
@@ -520,6 +522,23 @@ function edit(tb, str, t0 = 0, o = {}) {
   const end = t + (o.hold != null ? o.hold : .42);
   at(end, () => { tb.raw = str; if (!o.keep) tb.show(false); tb.set(str); });
   return end;
+}
+/* the energy readout runs while the camera moves: bits climb, the joules follow 2^n x kT ln 2 */
+const KTLN2 = 1.380649e-23 * 300 * Math.LN2;
+const bitsOf = J => Math.log2(J / KTLN2);
+function eFmt(n) {
+  const lg = n * Math.log10(2) + Math.log10(KTLN2); let ex = Math.floor(lg), m = 10 ** (lg - ex);
+  if (m >= 9.995) { m /= 10; ex++; }
+  return `${m.toFixed(2)} × 10^(${ex < 0 ? '−' + (-ex) : ex}) J`;
+}
+function roll(n0, n1, d, dl, fin) {
+  let q0 = null;
+  twf(d, dl, E.io, e => {
+    const n = lerp(n0, n1, e); COS.b.set(`${Math.round(n)}비트`); COS.e.set(eFmt(n));
+    const q = Math.floor(n / 3); if (q0 !== null && q !== q0 && !TL.instant) AU.tick(); q0 = q;
+  });
+  at(dl + d, () => { COS.b.set(fin[0]); COS.e.set(fin[1]); COS.e.hl(true); AU.sel(); });
+  at(dl + d + .45, () => COS.e.hl(false));
 }
 function layout(n) { slideEl.classList.toggle('L-title', n === 'title'); slideEl.classList.toggle('L-content', n === 'content'); ALLTB.forEach(t => t.fr.sync()); }
 const vis = (el, on) => { el.style.display = on ? 'block' : 'none'; };
@@ -677,7 +696,21 @@ const BLOOM = .75;
 const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 comp.addPass(new RenderPass(scene, cam));
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), BLOOM, .5, .96); comp.addPass(bloom);
-comp.addPass(new ShaderPass(CopyShader));
+const gradePass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, k: { value: 0 }, t: { value: 0 }, asp: { value: 1.78 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float k, t, asp; varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 q = vUv - .5; float r2 = dot(q * vec2(asp / 1.78, 1.), q * vec2(asp / 1.78, 1.)) * 2.4;
+  vec2 off = q * .0035 * r2 * k;
+  vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+  c *= 1. - .42 * k * smoothstep(.12, 1., r2);
+  c += (h(floor(gl_FragCoord.xy) + fract(t) * 91.) - .5) * .022 * k;
+  gl_FragColor = vec4(c, 1.);
+}`
+});
+comp.addPass(gradePass);
 /* sprites and point stars that show in space: encode to sRGB in the shader itself, so they look the same with or without the composer */
 function keepLook(m) {
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', 'gl_FragColor = sRGBTransferOETF( gl_FragColor );'); };
@@ -1354,6 +1387,16 @@ void main(){
 }`
 });
 const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), sunMat); cosmos.add(sun);
+const spikeTex = canvasTex(256, 256, g => {
+  g.translate(128, 128); g.globalCompositeOperation = 'lighter';
+  for (const [a, L, w, o] of [[0, 128, 2.2, .9], [PI / 2, 128, 2.2, .9], [PI / 4, 70, 1.4, .35], [-PI / 4, 70, 1.4, .35]]) {
+    g.save(); g.rotate(a); const gr = g.createLinearGradient(-L, 0, L, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${o})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(-L, -w / 2, 2 * L, w); g.restore();
+  }
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, 22); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-22, -22, 44, 44);
+});
+const sunSpk = addSprite(cosmos, 0xffe2b8, spikeTex); sunSpk.material.rotation = .21; keepLook(sunSpk.material);
 const corona = addSprite(cosmos, 0xffa64d), corona2 = addSprite(cosmos, 0xffd9a0), pulseRing = addSprite(cosmos, 0xffc27a, ringTex);
 [corona, corona2, pulseRing].forEach(s => keepLook(s.material));
 /* off the limb, on a camera-facing plane: spicule fringe, chromosphere glow, prominence loops and flames, coronal streamers */
@@ -1405,16 +1448,16 @@ const clPts = (() => {
   for (let i = 0; i < CLN; i++) { let x, y, z; do { x = r() * 2 - 1; y = r() * 2 - 1; z = r() * 2 - 1; } while (x * x + y * y + z * z > 1); p.set([x, y, z], i * 3); sd.set([r(), r()], i * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('sd', new THREE.BufferAttribute(sd, 2));
   const m = new THREE.ShaderMaterial({
-    uniforms: { op: { value: 0 }, grow: { value: 0 }, pxK: { value: 1000 }, sunR: { value: 0 }, dpr: { value: 1 }, t: { value: 0 } },
+    uniforms: { op: { value: 0 }, grow: { value: 0 }, pxK: { value: 1000 }, sunR: { value: 0 }, dpr: { value: 1 }, t: { value: 0 }, dens: { value: 1 } },
     transparent: true, depthWrite: false, ...ADD,
-    vertexShader: `uniform float op, grow, pxK, sunR, dpr, t; attribute vec2 sd; varying vec3 vC;
+    vertexShader: `uniform float op, grow, pxK, sunR, dpr, t, dens; attribute vec2 sd; varying vec3 vC;
 void main(){
   float r = length(position), g = smoothstep(r - .07, r + .005, grow);
   vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
   float dist = max(-mv.z, 1e-4), sun = sunR * pxK / dist, near = clamp(34. / dist, .5, 1.8), hi = pow(sd.x, 40.);
   gl_PointSize = min(max(sun * 2.8, (1.1 + .9 * sd.x + 3.2 * hi) * near * dpr), 48.) * (.35 + .65 * g);
   float tw = .85 + .15 * sin(t * (1. + 2. * sd.y) + sd.x * 60.);
-  vC = mix(vec3(1., .66, .36), vec3(.86, .9, 1.), sd.y * sd.y) * (.022 + .05 * sd.x + 1.1 * hi) * near * tw * g * op * (1. - .55 * smoothstep(.82, 1., r));
+  vC = mix(vec3(1., .66, .36), vec3(.86, .9, 1.), sd.y * sd.y) * (.022 + .05 * sd.x + 1.1 * hi) * near * tw * g * op * dens * (1. - .55 * smoothstep(.82, 1., r));
 }`,
     fragmentShader: 'varying vec3 vC; void main(){ vec2 q = gl_PointCoord - .5; float d = dot(q, q) * 4.; gl_FragColor = vec4(vC * exp(-d * 4.5) * 1.15, 1.); }'
   });
@@ -1430,18 +1473,19 @@ void main(){ vec2 p = (vU - .5) * 2.4; float g = max(grow, 1e-3), b = length(p) 
 }));
 clHaze.frustumCulled = false; cosmos.add(clHaze);
 /* three shells of stars at different depths: they slide past each other as we rise */
-const starL = [[70, 520, 2.4], [170, 760, 1.8], [460, 1100, 1.3]].map(([R0, n, sz], li) => {
+const dotTex = canvasTex(32, 32, g => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
+const starL = [[70, 520, 3.6], [170, 760, 2.8], [460, 1100, 2.1]].map(([R0, n, sz], li) => {
   const p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng(70 + li);
   for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), rr = R0 * (.85 + r() * .4); p.set([q * Math.cos(a) * rr, u * rr, q * Math.sin(a) * rr], i * 3); const w = r(); c.set([.8 + w * .2, .82 + w * .12, .9 + (1 - w) * .1], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: sz, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false }));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: sz, sizeAttenuation: false, vertexColors: true, map: dotTex, transparent: true, opacity: 0, depthWrite: false }));
   m.renderOrder = -2; m.frustumCulled = false; scene.add(m); return m;
 });
 const stars = (() => {
   const n = 1800, p = new Float32Array(n * 3), r = rng(5);
   for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * TAU, s = Math.sqrt(1 - u * u); p.set([s * Math.cos(a) * 9000, u * 9000 + 5, s * Math.sin(a) * 9000 + 20], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.5, sizeAttenuation: false, map: dotTex, transparent: true, opacity: 0, depthWrite: false }));
   m.renderOrder = -2; scene.add(m); return m;
 })();
 [stars.material, ...starL.map(m => m.material)].forEach(keepLook);
@@ -1614,6 +1658,9 @@ function cosmosUpd() {
   const near = sstep(14, 150, spx);
   corona.scale.setScalar(Math.max(sr * 6.5 * (1 + S.sunFlash * 2.5), 20 * wpp)); corona.material.opacity = lerp(.85, .1, near) + S.sunFlash * .6;
   corona2.scale.setScalar(Math.max(sr * 2.6 * (1 + S.sunFlash * 1.5), 9 * wpp)); corona2.material.opacity = lerp(.9, .06, near) + S.sunFlash * .6;
+  /* while the Sun is only a few pixels wide it reads as a star: four thin spikes */
+  const spk = sop * (1 - sstep(5, 26, spx)) * (1 - .8 * S.clus); sunSpk.visible = spk > .01;
+  if (sunSpk.visible) { sunSpk.position.copy(sun.position); sunSpk.scale.setScalar(Math.min(innerHeight * .13, 110) * wpp); sunSpk.material.opacity = spk * .75; }
   pulseRing.visible = S.pulse > 0; pulseRing.position.copy(sun.position); pulseRing.scale.setScalar(sr * lerp(2.2, 7, E.o(S.pulse))); pulseRing.material.opacity = (1 - S.pulse) * .9;
   /* the deep sky, only once the room is gone */
   const skyOp = sstep(2.7, 3.9, S.Z); sky.visible = skyOp > .002 && !room.visible; skyMat.uniforms.op.value = skyOp;
@@ -1647,6 +1694,7 @@ function cosmosUpd() {
     clG.position.copy(sun.position); clG.scale.setScalar(rw); clG.rotation.set(.32, .5 + clock * .035, 0);
     const u = clPts.material.uniforms; u.op.value = cop; u.grow.value = S.cgrow; u.sunR.value = RS * k; u.t.value = clock;
     u.dpr.value = pr; u.pxK.value = innerHeight * pr / (2 * Math.tan(cam.fov * PI / 360));
+    u.dens.value = clamp((innerHeight / 810) ** 2, .1, 1);   // a smaller window packs the same stars into fewer pixels: dim each so the ball does not wash out
     clHaze.position.copy(sun.position); clHaze.quaternion.copy(cam.quaternion); clHaze.scale.setScalar(rw);
     clHaze.material.uniforms.op.value = cop * .16; clHaze.material.uniforms.grow.value = Math.min(1, S.cgrow);
   }
@@ -1948,9 +1996,11 @@ B(() => {                                                        // 20
   at(.65, () => { S.dupOn = 1; S.dup = 0; S.dupOut = 0; dupLastG = 0; });
   tw(S, { dup: 13 }, 4.4, .65, E.i2);
   camTo('dup', 4.6, .4, E.io);
-  edit(T.ttl, '', 0, { hold: .05 });
-  let t = edit(T.eq, '*E*_(min) = 2^(*n*) · *k*_(B)*T* ln 2', .2);
-  edit(T.eqs, '시도 2^(*n*)회', t - .2);
+  /* the key formula moves to the big readout, where the joules will follow; the count of copies runs with them */
+  edit(T.ttl, '', 0, { hold: .05 }); edit(T.eq, '', .05, { hold: .05 }); edit(T.eqs, '', .1, { hold: .05 });
+  const t = edit(COS.e, '*E*_(min) = 2^(*n*) · *k*_(B)*T* ln 2', .35);
+  edit(COS.c, '시도 2^(*n*)회 × 1회당 *k*_(B)*T* ln 2', t - .15);
+  twf(4.4, .65, E.i2, e => { const g = Math.min(13, Math.ceil(e * 13 - 1e-6)); COS.b.set(`*n* = ${g}  →  ${(2 ** g).toLocaleString('en-US')}회`); });
 });
 B(() => {                                                        // 21  64 bits
   tw(S, { dupOut: 1 }, .7, 0, E.i);
@@ -1979,18 +2029,18 @@ B(() => {                                                        // 22  128 bits
   tw(S, { drone: 1 }, 3, .6);
   at(.1, () => AU.swell(6.2));
   tw(S, { earthSpin: PI }, 3.2, 6.2, E.io);
-  let t = edit(COS.b, '128비트', 5.0);
-  t = edit(COS.e, '9.77 × 10^(17) J', t - .15);
-  edit(COS.c, '인류 에너지 소비 약 반나절', t - .15);
+  edit(COS.c, '', .3, { hold: .05 });
+  roll(64, 128, 4.3, .7, ['128비트', '9.77 × 10^(17) J']);
+  edit(COS.c, '인류 에너지 소비 약 반나절', 5.1);
 });
 B(() => {                                                        // 23  ~137 bits
   tw(S, { rings: 0 }, .8, 0);
   tw(S, { sunAng: TAU, earthSpin: PI + 8 * TAU }, 4.8, .2, E.io);
   swoop(4.8, .2, .22, 0);
   at(.2, () => AU.whoosh(3.5, 200, 900, .05));
-  let t = edit(COS.b, '약 137비트', .4);
-  t = edit(COS.e, '6.0 × 10^(20) J', t - .15);
-  edit(COS.c, '인류 연간 에너지 소비', t - .15);
+  edit(COS.c, '', .2, { hold: .05 });
+  roll(128, bitsOf(6.0e20), 2.4, .5, ['약 137비트', '6.0 × 10^(20) J']);
+  edit(COS.c, '인류 연간 에너지 소비', 3.0);
 });
 B(() => {                                                        // 24  ~157 bits
   zoom(PATH.toSun, 7.0, 0, E.io);
@@ -2001,17 +2051,17 @@ B(() => {                                                        // 24  ~157 bit
   at(7.1, () => { S.pulse = .001; AU.pulse(); });
   tw(S, { pulse: 1 }, 1.0, 7.1, E.lin);
   at(8.15, () => { S.pulse = 0; });
-  let t = edit(COS.b, '약 157비트', 5.2);
-  t = edit(COS.e, '3.83 × 10^(26) J', t - .15);
-  edit(COS.c, '태양 광도 × 1초', t - .15);
+  edit(COS.c, '', .3, { hold: .05 });
+  roll(bitsOf(6.0e20), bitsOf(3.83e26), 4.4, .8, ['약 157비트', '3.83 × 10^(26) J']);
+  edit(COS.c, '태양 광도 × 1초', 5.3);
 });
 B(() => {                                                        // 25  ~225 bits
   at(.4, () => AU.boom());
   tw(S, { sunFlash: 1, flash: .85 }, .35, .4, E.o);
   tw(S, { sunFlash: 0, flash: 0 }, 2.3, .78, E.o);
-  let t = edit(COS.b, '약 225비트', 1.7);
-  t = edit(COS.e, '1.79 × 10^(47) J', t - .15);
-  edit(COS.c, '태양 질량 에너지 *E* = *mc*^(2)', t - .15);
+  edit(COS.c, '', .2, { hold: .05 });
+  roll(bitsOf(3.83e26), bitsOf(1.79e47), 1.3, .45, ['약 225비트', '1.79 × 10^(47) J']);
+  edit(COS.c, '태양 질량 에너지 *E* = *mc*^(2)', 1.9);
 });
 B(() => {                                                        // 26  256 bits: out past the planets, then 1.86 billion suns fill the space round ours
   zoom(PATH.toCluster, 10.5, 0, E.io);
@@ -2021,9 +2071,9 @@ B(() => {                                                        // 26  256 bits
   tw(S, { cgrow: 1.06 }, 4.6, 4.5, E.io);
   tw(S, { ss: .35 }, 3.2, 5.2);
   at(3.6, () => AU.choir(8.6));
-  let t = edit(COS.b, '256비트', 7.6);
-  t = edit(COS.e, '3.32 × 10^(56) J', t - .15);
-  edit(COS.c, '태양 질량 에너지 × 18억 6천만', t - .15);
+  edit(COS.c, '', 4.2, { hold: .05 });
+  roll(bitsOf(1.79e47), 256, 4.4, 4.6, ['256비트', '3.32 × 10^(56) J']);
+  edit(COS.c, '태양 질량 에너지 × 18억 6천만', 9.2);
 });
 B(() => {                                                        // 27
   edit(COS.c, '전수 조사 불가 (열역학적 하한)', .2);
@@ -2037,6 +2087,7 @@ B(() => {                                                        // 28  back dow
   tw(S, { drone: 0 }, 4.5, 3.2);
   at(1.0, () => AU.swell(7));
   at(3.4, () => resetWorldForEnd());
+  tw(S, { rings: 1 }, .9, 4.3); tw(S, { rings: 0 }, .7, 7.6);
   camTo('torn', 2.2, 7.0, E.io);
   tw(S, { drift: 0, floor: 0 }, 1.3, 7.0);
   at(8.95, () => { Object.assign(S, { cos: 0, clus: 0, cgrow: 0, ss: 0, rings: 0 }); });
@@ -2172,7 +2223,17 @@ function tick(now) {
   bgCol.setRGB(S.bgR, S.bgG, S.bgB).lerp(darkC, sstep(.4, 2.4, S.Z));
   const css = '#' + bgCol.getHexString();
   if (css !== lastBg) { lastBg = css; document.documentElement.style.background = document.body.style.background = css; document.body.classList.toggle('dk', bgCol.getHSL({}).l < .4); }
-  if (!room.visible && S.cos > 0) { bloom.strength = BLOOM * sstep(2.7, 3.7, S.Z); R.setClearAlpha(1); comp.render(dt); R.setClearAlpha(0); }
+  /* a soft vignette in the dark room (not over a page that fills the screen); in space the grade pass does it */
+  {
+    const lum = (bgCol.r + bgCol.g + bgCol.b) / 3, page = slideEl.classList.contains('ghost') ? 0 : clamp(slO * 2 - 1) * sstep(.12, .55, FL.cov || 0);
+    const want = (1 - page) * clamp(1 - lum * 5) * (1 - S.wmax) * (1 - sstep(1.9, 2.7, S.Z));
+    VIG.o += (want - VIG.o) * Math.min(1, dt * 3); const v = VIG.o.toFixed(3); if (v !== VIG.s) { VIG.s = v; vigEl.style.opacity = v; }
+  }
+  if (!room.visible && S.cos > 0) {
+    const sk = sstep(2.7, 3.7, S.Z); bloom.strength = BLOOM * sk;
+    const gu = gradePass.uniforms; gu.k.value = sk; gu.t.value = clock; gu.asp.value = innerWidth / innerHeight;
+    R.setClearAlpha(1); comp.render(dt); R.setClearAlpha(0);
+  }
   else R.render(scene, cam);
   C3.render(scene, cam);
   hudUpd(dt);
@@ -2181,6 +2242,8 @@ function tick(now) {
 const FL = { on: true, still: 3, a: [NaN, NaN, NaN, NaN], tf: '' }, _fv = new THREE.Vector3();
 function flatUpd(show) {
   const c = [[-8, 4.5], [8, 4.5], [8, -4.5], [-8, -4.5]].map(([x, y]) => scr(_fv.set(x, y, 0).applyMatrix4(slideG.matrixWorld)));
+  { const xs = c.map(v => v.x), ys = c.map(v => v.y), x0 = Math.max(0, Math.min(...xs)), x1 = Math.min(innerWidth, Math.max(...xs)), y0 = Math.max(0, Math.min(...ys)), y1 = Math.min(innerHeight, Math.max(...ys));
+    FL.cov = show && x1 > x0 && y1 > y0 ? (x1 - x0) * (y1 - y0) / (innerWidth * innerHeight) : 0; }   // how much of the screen the page covers
   const sq = Math.abs(c[0].y - c[1].y) < .06 && Math.abs(c[2].y - c[3].y) < .06 && Math.abs(c[0].x - c[3].x) < .06 && Math.abs(c[1].x - c[2].x) < .06;
   const a = [c[0].x, c[0].y, c[2].x, c[2].y], mv = FL.a.reduce((m, v, i) => Math.max(m, isNaN(v) ? 0 : Math.abs(v - a[i])), 0);
   FL.a = a; FL.still = mv < .03 ? FL.still + 1 : 0;
@@ -2295,7 +2358,7 @@ const startAt = async d => {
 };
 window.claude?.hot?.snapshot?.(() => ({ i: cur }));
 window.claude?.hot?.ready ? window.claude.hot.ready(startAt) : startAt(window.claude?.hot?.data ?? {});
-window.__deck = { seek: (i, t) => { jump(i - 1, false); next(); stepTL(t); }, next, prev, jump, get cur() { return cur; }, S, beats, POSES, A, at: w => scr(roomW(new THREE.Vector3(...w))), un: (x, y, d) => { const v = new THREE.Vector3(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]; } };
+window.__deck = { seek: (i, t) => { jump(i - 1, false); next(); stepTL(t); }, step: d => stepTL(d), next, prev, jump, get cur() { return cur; }, S, beats, POSES, A, at: w => scr(roomW(new THREE.Vector3(...w))), un: (x, y, d) => { const v = new THREE.Vector3(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]; } };
 </script>
 </body>
 </html>
