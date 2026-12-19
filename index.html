@@ -238,7 +238,7 @@ u{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offse
 (function () {
   var f = function () { var k = Math.max(innerWidth / 1920, innerHeight / 1080); document.documentElement.style.setProperty('--k', k); };
   f(); addEventListener('resize', f);
-  setTimeout(function () { if (document.body.classList.contains('boot')) document.getElementById('err').hidden = false; }, 12000);
+  setTimeout(function () { if (document.body.classList.contains('boot')) document.getElementById('err').hidden = false; }, 30000);
 })();
 </script>
 <!-- optional per-host model locations, e.g. {"earth": "https://…/earth.glb"}; models/<name>.glb otherwise -->
@@ -1149,6 +1149,8 @@ function heatBurst(s) {
   if (TL.instant) return;
   for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(heatGeo, heatMat(IR[k])); m.position.copy(BOXPOS); m.visible = false; room.add(m); HEAT.push({ m, t: -k * .16, s: s * (1 - k * .18), d: 1.7 + s * .6 + k * .2 }); }
 }
+/* never drawn and never disposed: keeps the heat-shell program alive between bursts, so a burst never recompiles it */
+const heatKeep = new THREE.Mesh(heatGeo, heatMat(IR[0])); heatKeep.visible = false; room.add(heatKeep);
 function heatPuff(s) { if (puffCool > 0 || TL.instant) return; puffCool = .12; heatBurst(.25 + s * .5); }
 const NRISE = 320, RISE = (() => {
   const g = new THREE.BufferGeometry();
@@ -2118,8 +2120,8 @@ function resize() {
 addEventListener('resize', resize);
 const bgCol = new THREE.Color(), darkC = new THREE.Color(0, 0, 0);
 let lastBg = '', clock = 0, last = performance.now();
-function frame(now) {
-  requestAnimationFrame(frame);
+function frame(now) { requestAnimationFrame(frame); tick(now); }
+function tick(now) {
   const rawMs = now - last;
   const dt = Math.min(.05, Math.max(0, rawMs / 1000)); last = now; clock += dt;
   if (rawMs > 0 && rawMs < 250 && !document.hidden) {
@@ -2241,8 +2243,50 @@ async function fontsReady() {
 fontsReady();
 document.fonts.addEventListener?.('loadingdone', () => [cardTex, cmpTex, keyTex, t403Tex, ...BOX.labs].forEach(redraw));
 resize();
+/* compile every shader and upload every texture before the first beat, so the Sun, the sky and the cluster
+   do not stall the frame they first appear in: show everything for one hidden pass, then put it back */
+async function warmUp() {
+  R.setSize(96, 54, false); comp.setSize(96, 54);              // the size of the warm-up frames does not matter, only that they are drawn
+  resetAll(); last = performance.now(); tick(last + 16.7);   // one ordinary frame first, so every group's visibility is its real one
+  const hid = [], tex = new Set();
+  scene.traverse(o => {
+    if (!o.visible && !o.isLight) { hid.push(o); o.visible = true; }   // lights stay as they are: their count is part of every program's key
+    for (const m of o.material ? [].concat(o.material) : []) {
+      for (const v of Object.values(m)) if (v && v.isTexture) tex.add(v);
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) tex.add(u.value);
+    }
+  });
+  /* a light that was only off because its group was hidden stays off */
+  const offL = []; scene.traverse(o => { if (o.isLight && o.visible) { let p = o.parent; while (p) { if (hid.includes(p)) { offL.push(o); o.visible = false; break; } p = p.parent; } } });
+  tex.forEach(t => { try { R.initTexture(t); } catch (e) {} });
+  /* twice: with those lights off, then on (the battery's spark light), since the light count is part of every program's key */
+  for (const on of offL.length ? [false, true] : [false]) {
+    offL.forEach(o => { o.visible = on; });
+    if (R.extensions.has('KHR_parallel_shader_compile')) await R.compileAsync(scene, cam); else R.compile(scene, cam);
+    try {
+      R.render(scene, cam);                                    // shadow-map programs and anything compile() missed
+      R.setClearAlpha(1); comp.render(1 / 60); R.setClearAlpha(0);   // bloom passes
+    } catch (e) {}
+  }
+  hid.forEach(o => { o.visible = false; }); offL.forEach(o => { o.visible = true; });
+  /* some variants only exist in a beat's own state (a material turned transparent, a light switched on):
+     play every beat once into a tiny canvas, sampling a few moments of it, all in one task so nothing is painted */
+  let t = performance.now(); last = t;
+  const step = () => { t += 16.7; tick(t); };
+  for (let i = 0; i < beats.length; i++) {
+    if (i > 0) jump(i - 1, false); else resetAll();
+    play(i);
+    for (const d of [.4, .8, 1.6, 3.2]) { stepTL(d); step(); }
+    flush(); step();
+  }
+  resetAll(); cur = 0; mark();
+  Object.assign(PR, { ft: 16.7, hold: 0 }); resize();
+  R.clear();
+}
 const m0 = /^#s(\d+)$/.exec(location.hash);
-const startAt = d => {
+const warm = warmUp();
+const startAt = async d => {
+  await warm;
   const i = d && Number.isInteger(d.i) ? d.i : (m0 ? clamp(parseInt(m0[1], 10), 0, beats.length - 1) : 0);
   resetAll();
   if (i > 0) jump(i, false);
